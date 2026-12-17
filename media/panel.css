@@ -1,0 +1,167 @@
+/* Layout for the visualizer webview. The pieces themselves are styled by tv-kit.css. */
+html, body { height: 100%; }
+body { margin: 0; padding: 0; background: var(--tv-bg); color: var(--tv-ink);
+  font: 12px/17px system-ui, -apple-system, "Segoe UI", sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+button, select { font: 600 11px system-ui, sans-serif; color: var(--tv-ink); background: var(--tv-card); border: 1px solid var(--tv-line);
+  border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--tv-muted); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--tv-thinking); outline-offset: 1px; }
+
+/* header + replay controls */
+.bar, .controls { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--tv-line); flex: none; }
+.bar .grow { flex: 1; }
+/* a narrow sidebar: three buttons would leave the session's title a few letters, so everything sits tighter */
+@media (max-width: 380px) {
+  .bar { gap: 4px; padding: 6px 8px; }
+  .bar button { padding: 4px 5px; font-size: 10.5px; }
+  .bar .mode { padding: 0 5px; letter-spacing: .03em; }
+}
+.mode { flex: none; font: 700 9.5px/16px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em;
+  padding: 0 7px; border-radius: 8px; background: rgba(86, 212, 168, .14); color: var(--tv-ok); }
+.mode.live::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  margin-right: 5px; vertical-align: 1px; animation: liveDot 1.6s ease-in-out infinite; }
+.mode.replay { background: rgba(229, 192, 123, .14); color: var(--tv-working); }
+.title { min-width: 0; flex: 0 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tv-muted); }
+.controls input[type=range] { flex: 1; min-width: 50px; accent-color: var(--tv-thinking); }
+.controls .pos { font: 10px ui-monospace, Menlo, Consolas, monospace; color: var(--tv-muted); white-space: nowrap; }
+.controls[hidden] { display: none; }
+@keyframes liveDot { 50% { opacity: .3; } }
+
+/* personality: a bar that names it; opened, the five to pick from and how the voice is doing.
+   (Its stats are on the stage, beside the hexagon: .hex-stats) */
+.persona { flex: none; border-bottom: 1px solid var(--tv-line); background: var(--tv-surface); }
+.p-toggle { display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; background: none; border: 0; border-radius: 0;
+  padding: 5px 10px; text-align: left; font: 11px/16px system-ui, sans-serif; color: var(--tv-muted); }
+.p-toggle:hover { color: var(--tv-ink); }
+.p-glyph { flex: none; width: 14px; text-align: center; font-size: 13px; color: var(--tv-thinking); }
+.p-toggle b { flex: none; font: 700 10px/16px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--tv-thinking); }
+.p-tag { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-toggle .chev { flex: none; display: inline-block; width: 10px; transition: transform .15s ease; }
+.p-collapsed .p-toggle .chev { transform: rotate(-90deg); }
+.p-collapsed .p-card { display: none; }
+.p-card { display: flex; flex-direction: column; gap: 6px; padding: 1px 10px 7px; }
+.p-pick { display: flex; flex-wrap: wrap; gap: 3px; }
+.p-chip { padding: 2px 6px; border-radius: 11px; font: 600 10px/16px system-ui, sans-serif; color: var(--tv-muted); white-space: nowrap; }
+.p-chip[aria-checked="true"] { color: var(--tv-bg); background: var(--tv-thinking); border-color: var(--tv-thinking); }
+.p-voice { display: flex; align-items: center; gap: 6px; font-size: 10.5px; line-height: 14px; color: var(--tv-muted); }
+.p-vtext { flex: 1; min-width: 0; }
+.p-voice.warn .p-vtext { color: var(--tv-working); }
+.p-voice button { flex: none; padding: 2px 8px; font-size: 10.5px; }
+.p-voice button[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .p-toggle .chev, .hs .meter i { transition: none; } }
+
+/* stage */
+/* the stage fills the panel (Claude is centered in it by panel.js); it scrolls only if what's below won't fit */
+/* scrollbar-gutter: the scrollbar's room is kept even when there's nothing to scroll, so the stage's width never
+   changes as pieces glide past the bottom edge (that would re-run the layout and nudge everything sideways) */
+.stage { position: relative; flex: 1 1 auto; min-height: 260px; overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable;
+  background: var(--tv-stage, none); }          /* the backdrop of the personality's look (tv-kit.css) */
+.stage .abs { position: absolute; }
+/* chat stream above Claude: newest message at the bottom; older ones float up and fade out at the top.
+   You on the right (green), Claude's thoughts (purple, italic) and replies (white) rising from the hexagon. */
+.chat { overflow: hidden; }
+.chat.full { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px); mask-image: linear-gradient(to bottom, transparent 0, #000 36px); }
+.chat-in { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 7px; padding: 2px 2px 0; }
+.msg { box-sizing: border-box; max-width: 82%; padding: 7px 14px; border: 1px solid var(--tv-line); border-radius: 18px;
+  background: var(--tv-surface); color: #d2d5df; font: 12px/17px system-ui, -apple-system, "Segoe UI", sans-serif; transition: opacity .5s; }
+.msg-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; word-break: break-word; }
+.msg.user { align-self: flex-end; border-color: rgba(86, 212, 168, .45); color: #bfeedd; border-bottom-right-radius: 6px; }
+.msg.reply { align-self: center; border-color: rgba(231, 233, 240, .26); }
+.msg.thought { align-self: center; border-color: color-mix(in srgb, var(--tv-thinking) 50%, transparent); color: #bcbfd6; font-style: italic; border-radius: 22px; }
+.msg.pending { align-self: center; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-color: color-mix(in srgb, var(--tv-thinking) 50%, transparent);
+  border-radius: 22px; color: var(--tv-muted); font-size: 10.5px; line-height: 12px; }
+.msg.pending .pend-t:empty { display: none; }
+.msg.pending .dots { display: flex; gap: 4px; }
+.msg.pending .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--tv-thinking); animation: chatDot 1.2s ease-in-out infinite; }
+.msg.pending .dots i:nth-child(2) { animation-delay: .15s; }
+.msg.pending .dots i:nth-child(3) { animation-delay: .3s; }
+.msg.old { opacity: .45; }
+/* a remark by the personality: on the left, in its color, under its name. Not Claude's words, so it never looks like them. */
+.msg.say { align-self: flex-start; border: 1.5px solid var(--tv-thinking); border-bottom-left-radius: 6px; color: var(--tv-ink);
+  background: color-mix(in srgb, var(--tv-thinking) 9%, var(--tv-surface)); }
+.msg.say::before { content: attr(data-who); display: block; margin-bottom: 1px; font: 700 9px/12px ui-monospace, Menlo, Consolas, monospace;
+  text-transform: uppercase; letter-spacing: .06em; color: var(--tv-thinking); }
+.msg.say .msg-t { -webkit-line-clamp: 5; }
+/* each personality's bubbles have a manner of their own */
+body[data-look="hype"] .msg.say { font-weight: 600; }
+body[data-look="skeptic"] .msg { border-radius: 8px; }
+body[data-look="gremlin"] .msg.say { rotate: -1.2deg; }
+body[data-look="zen"] .msg.say { border-width: 1px; letter-spacing: .02em; }
+@keyframes chatDot { 0%, 80%, 100% { opacity: .25; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+/* thought tail: small circles from Claude up into the chat; they pulse in sequence (bottom to top) while thinking */
+.tail-dot { box-sizing: border-box; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--tv-thinking) 50%, transparent); background: var(--tv-surface);
+  opacity: 0; transition: opacity .3s; pointer-events: none; }
+.tail-dot.show { opacity: 1; }
+.tail-dot.on { animation: tailPulse 1.3s ease-in-out infinite; }
+@keyframes tailPulse { 40% { border-color: var(--tv-thinking); box-shadow: 0 0 8px color-mix(in srgb, var(--tv-thinking) 55%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .msg.pending .dots i, .tail-dot.on { animation: none; } }
+.hex-name { text-align: center; font: 700 10px/14px ui-monospace, Menlo, Consolas, monospace; color: var(--tv-thinking); letter-spacing: .04em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hex-name .hex-eff { font-weight: 400; color: var(--tv-muted); }
+/* the personality's stats, left of the hexagon and about as tall as it: five rows of name, meter and number.
+   Narrow panel: three-letter names (the full name and what it does are on hover). */
+.hex-stats { display: grid; grid-auto-rows: 10px; height: 50px; overflow: hidden; }
+.hex-stats.none { display: none; }
+.hs { display: grid; grid-template-columns: 20px minmax(0, 1fr) 15px; align-items: center; column-gap: 4px;
+  font: 700 8px/10px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .04em; color: var(--tv-muted); }
+.hex-stats.wide .hs { grid-template-columns: 52px minmax(0, 1fr) 15px; }
+.hs .k { white-space: nowrap; overflow: hidden; }
+.hs .full, .hex-stats.wide .hs .abbr { display: none; }
+.hex-stats.wide .hs .full { display: inline; }
+.hs .meter { height: 4px; border-radius: 2px; background: var(--tv-line); overflow: hidden; }
+.hs .meter i { display: block; height: 100%; border-radius: 2px; background: var(--tv-thinking); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.hs .v { text-align: right; font-weight: 400; color: var(--tv-ink); }
+.hex-status { font-size: 11px; line-height: 16px; color: var(--tv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* sub-agent label: name (2 lines) over what it's doing right now (3 lines); both wrap, the rest is on hover */
+.ag-label { text-align: center; }
+.ag-name, .ag-act { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+.ag-name { -webkit-line-clamp: 2; font: 600 10.5px/14px system-ui, sans-serif; }
+/* the model a sub-agent runs on, once known ("HAIKU 5.5") */
+.ag-model { margin-top: 1px; font: 700 8.5px/11px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--tv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag-model:empty { display: none; }
+.ag-act { -webkit-line-clamp: 3; margin-top: 2px; font-size: 10px; line-height: 13px; color: var(--tv-muted); }
+.tv-worker-name { overflow: hidden; text-overflow: ellipsis; }
+.tv-pill.bad { border-color: var(--tv-error); color: var(--tv-error); }
+.tv-pill { color: var(--tv-ok); border-color: rgba(86, 212, 168, .5); }
+
+/* timeline */
+.timeline-wrap { flex: 0 0 36%; min-height: 110px; display: flex; flex-direction: column; border-top: 1px solid var(--tv-line); }
+.tl-head { display: flex; justify-content: space-between; align-items: center; padding: 5px 10px; flex: none;
+  font: 700 10px/16px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--tv-muted); }
+.tl-toggle { display: flex; align-items: center; gap: 6px; background: none; border: 0; border-radius: 4px; padding: 2px 4px; margin-left: -4px;
+  font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+.tl-toggle:hover { color: var(--tv-ink); }
+.tl-toggle .chev { display: inline-block; width: 10px; transition: transform .15s ease; }
+.tl-count { font-weight: 400; text-transform: none; letter-spacing: 0; opacity: .75; }
+.tl-count:not(:empty)::before { content: "· "; }
+/* collapsed: timeline is just its header bar, and the orchestrator stage centers vertically in the free space */
+.tl-collapsed .tl-toggle .chev { transform: rotate(-90deg); }
+.tl-collapsed .timeline-wrap { flex: none; min-height: 0; }
+.tl-collapsed .timeline, .tl-collapsed .tl-head label { display: none; }
+@media (prefers-reduced-motion: reduce) { .tl-toggle .chev { transition: none; } }
+.tl-head label { text-transform: none; letter-spacing: 0; font: 11px system-ui, sans-serif; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.timeline { list-style: none; margin: 0; padding: 0 0 8px; overflow-y: auto; flex: 1; }
+.tl-item { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 6px; align-items: start;
+  padding: 3px 10px; cursor: pointer; border-left: 2px solid transparent; }
+.tl-item:hover { background: var(--tv-surface); }
+.tl-item .g { text-align: center; line-height: 17px; }
+.tl-item .t1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-item.open .t1 { white-space: normal; }
+.tl-item .d { color: var(--tv-muted); }
+.tl-item .right { display: flex; gap: 4px; align-items: center; }
+.tl-item .dur { font: 10px/17px ui-monospace, Menlo, Consolas, monospace; color: var(--tv-muted); }
+.tl-item.pending .dur::after { content: "…"; color: var(--tv-working); }
+.tl-item.err .dur { color: var(--tv-error); }
+.tl-item.err .g { filter: saturate(.4); }
+.tl-item.sub { padding-left: 18px; }
+.tl-item.say .d { font-style: italic; }
+.hide-sub .tl-item.sub { display: none; }
+.tl-item .seek { display: none; padding: 0 5px; font-size: 11px; line-height: 15px; }
+.replaying .tl-item:hover .seek { display: inline-block; }
+.tl-item .more { grid-column: 2 / -1; display: none; white-space: pre-wrap; word-break: break-word; margin: 4px 0 2px;
+  padding: 6px 8px; border-radius: 6px; background: var(--tv-surface); color: #c9cde0;
+  font: 10.5px/15px ui-monospace, Menlo, Consolas, monospace; max-height: 220px; overflow: auto; }
+.tl-item.open .more:not(:empty) { display: block; }
+
+@media (prefers-reduced-motion: reduce) { .mode.live::before { animation: none; } }

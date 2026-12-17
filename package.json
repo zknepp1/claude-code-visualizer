@@ -1,0 +1,131 @@
+{
+  "name": "claude-thinking-visualizer",
+  "displayName": "Claude Thinking Visualizer",
+  "description": "Watch what Claude Code is doing (thinking, tool calls, sub-agents) as animations instead of scrolling text, narrated by a personality you choose. Live, or replay any past session.",
+  "version": "0.1.0",
+  "publisher": "local-dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zknepp1/claude-code-visualizer.git"
+  },
+  "homepage": "https://github.com/zknepp1/claude-code-visualizer#readme",
+  "bugs": {
+    "url": "https://github.com/zknepp1/claude-code-visualizer/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "scripts": {
+    "deploy": "node scripts/deploy.js",
+    "test": "node --test --test-reporter=spec \"test/*.test.js\""
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "claudeViz",
+          "title": "Claude Visualizer",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "claudeViz": [
+        {
+          "type": "webview",
+          "id": "claudeViz.panel",
+          "name": "Claude Visualizer"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "claudeViz.openInEditor",
+        "title": "Open in Editor Tab",
+        "category": "Claude Visualizer"
+      },
+      {
+        "command": "claudeViz.pickSession",
+        "title": "Replay or Follow a Session…",
+        "category": "Claude Visualizer"
+      },
+      {
+        "command": "claudeViz.followLatest",
+        "title": "Follow Newest Session",
+        "category": "Claude Visualizer"
+      },
+      {
+        "command": "claudeViz.clear",
+        "title": "Clear the View",
+        "category": "Claude Visualizer"
+      },
+      {
+        "command": "claudeViz.pickPersonality",
+        "title": "Pick a Personality…",
+        "category": "Claude Visualizer"
+      },
+      {
+        "command": "claudeViz.setApiKey",
+        "title": "Set the API Key for the Voice…",
+        "category": "Claude Visualizer"
+      }
+    ],
+    "configuration": {
+      "title": "Claude Visualizer",
+      "properties": {
+        "claudeViz.followAllProjects": {
+          "type": "boolean",
+          "default": false,
+          "description": "Follow the newest Claude Code session from any project, not just the folders open in this window."
+        },
+        "claudeViz.personality": {
+          "type": "string",
+          "enum": [
+            "sage",
+            "hype",
+            "skeptic",
+            "gremlin",
+            "zen"
+          ],
+          "default": "sage",
+          "enumDescriptions": [
+            "Sage: wise, patient mentor.",
+            "Hype: cheerleader for every small win.",
+            "Skeptic: dry, unimpressed reviewer.",
+            "Gremlin: chaotic and easily excited.",
+            "Zen: calm, and says very little."
+          ],
+          "description": "The visualizer's personality. It sets the colors, the hexagon's face, the five stats, and how (and how often) it talks about what Claude is doing."
+        },
+        "claudeViz.voice": {
+          "type": "boolean",
+          "default": true,
+          "description": "Let the personality make remarks about the live session. Each remark is written by Claude through the Claude API: it uses your API key or sign-in, costs a little, and sends a short plain-English summary of recent activity (never raw commands or their output). Turn it off to keep the look without the remarks."
+        },
+        "claudeViz.voiceModel": {
+          "type": "string",
+          "enum": [
+            "claude-opus-5-5",
+            "claude-sonnet-5-5",
+            "claude-haiku-5-5",
+            "claude-fable-5-2"
+          ],
+          "default": "claude-opus-5-5",
+          "description": "The Claude model that writes the remarks. Haiku costs far less per remark than Opus."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}

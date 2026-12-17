@@ -1,0 +1,20 @@
+# Dependencies (scripts/deploy.js installs them into the deployed copy, not here)
+node_modules/
+
+# Packaged extensions
+*.vsix
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS and sync-client clutter (this folder lives in Google Drive)
+desktop.ini
+Thumbs.db
+.DS_Store
+*.tmp
+~$*
+
+# Local environment / credentials
+.env
+.env.*

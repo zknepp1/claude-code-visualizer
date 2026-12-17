@@ -1,0 +1,230 @@
+/* Thinking Visualizer kit: pieces only. Pair with tv-kit.js. */
+:root {
+  --tv-bg: #0e1016; --tv-surface: #161922; --tv-card: #1d2130; --tv-line: #2c3142;
+  --tv-ink: #e7e9f0; --tv-muted: #9ba2b4;
+  --tv-thinking: #b392f0; --tv-working: #e5c07b; --tv-ok: #56d4a8; --tv-error: #ff6b7a;
+}
+
+/* ---------- hexagon node (orchestrator, or sub-agent with .tv-hex--agent) ---------- */
+.tv-hex { position: relative; flex: none; width: 48px; height: 48px;
+  --tv-c: var(--tv-thinking); --tv-fill: var(--tv-hexfill, #2a2148); --tv-glow: 44px; --tv-px: 0px; --tv-py: 0px; }
+.tv-hex--agent { width: 36px; height: 36px; --tv-fill: var(--tv-card); }
+/* model tier (TV.setModel): size is the `scale` property, so the layout box stays 48px and transform animations
+   (wind-up, shake, flying home) still compose with it. Rank rings sit outside the hexagon: Sonnet 1, Opus 2, Fable 3
+   plus a spark running round the outer one. */
+.tv-hex { scale: var(--tv-scale, 1); transition: scale .6s cubic-bezier(.34, 1.56, .64, 1); }
+.tv-hex.tv-snap, .tv-hex.tv-snap *, .tv-quiet .tv-hex, .tv-quiet .tv-hex * { transition: none !important; }
+.tv-hex-ring { fill: none; stroke: var(--tv-c); stroke-width: 1.1; opacity: 0; transition: opacity .5s ease; }
+.tv-hex[data-tier="2"] .tv-hex-ring.r1, .tv-hex[data-tier="3"] .tv-hex-ring.r1, .tv-hex[data-tier="4"] .tv-hex-ring.r1 { opacity: .6; }
+.tv-hex[data-tier="3"] .tv-hex-ring.r2, .tv-hex[data-tier="4"] .tv-hex-ring.r2 { opacity: .42; }
+.tv-hex[data-tier="4"] .tv-hex-ring.r3 { opacity: .3; }
+.tv-hex-spark { fill: none; stroke: #f5f1ff; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 5 95; opacity: 0; transition: opacity .5s ease; }
+.tv-hex[data-tier="4"] .tv-hex-spark { opacity: .9; animation: tvSpark 4s linear infinite; }
+.tv-hex.waiting .tv-hex-ring, .tv-hex.finished .tv-hex-ring { stroke-opacity: .7; }
+@keyframes tvSpark { to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: reduce) { .tv-hex { transition: none; } .tv-hex[data-tier="4"] .tv-hex-spark { animation: none; } }
+/* effort (TV.setEffort): one dot per level circling the hexagon, only while it thinks. Radius: --tv-orbit-r, set to
+   clear the outermost ring. A boosted turn (its level raised above the setting) burns white. */
+.tv-hex-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.tv-hex-orbit i { position: absolute; left: -1.75px; top: -1.75px; width: 3.5px; height: 3.5px; border-radius: 50%;
+  background: var(--tv-c); box-shadow: 0 0 5px var(--tv-c); transform: rotate(var(--a)) translateX(var(--tv-orbit-r, 30px)); }
+.tv-hex.thinking .tv-hex-orbit { opacity: 1; animation: tvOrbit 3.2s linear infinite; }
+.tv-hex.boost .tv-hex-orbit i { background: #f5f1ff; box-shadow: 0 0 7px #f5f1ff, 0 0 3px var(--tv-c); }
+@keyframes tvOrbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .tv-hex.thinking .tv-hex-orbit { animation: none; } }
+.tv-hex svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.tv-hex-glow { position: absolute; left: 50%; top: 50%; width: var(--tv-glow); height: var(--tv-glow);
+  transform: translate(-50%, -50%); border-radius: 50%; background: var(--tv-c); opacity: .26; filter: blur(7px);
+  transition: width .3s ease-out, height .3s ease-out; pointer-events: none; }
+.tv-hex.finished .tv-hex-glow { opacity: .16; }
+.tv-hex-body { fill: var(--tv-fill); stroke: var(--tv-c); stroke-width: 1.5; }
+.tv-hex-pulse { fill: none; stroke: var(--tv-c); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.tv-hex.current .tv-hex-pulse { animation: tvPulse 1.6s ease-out infinite; }
+.tv-hex-glyph { fill: var(--tv-c); font-size: 16px; }
+.tv-eye { transform-box: fill-box; transform-origin: center; }
+.tv-eye ellipse { fill: #f5f1ff; }
+.tv-eye circle { fill: #17112b; transform: translate(var(--tv-px), var(--tv-py)); transition: transform .26s cubic-bezier(.4, 0, .2, 1); }
+.tv-hex.active .tv-eye { animation: tvBlink 4.2s infinite; }
+/* waiting for the user: calm, attentive, looking right at you */
+.tv-hex.waiting .tv-hex-glow { opacity: .08; }
+.tv-hex.waiting .tv-eye { animation: tvBlink 6.5s infinite; }
+.tv-hex.waiting .tv-eye circle { r: 2.9px; }
+/* using a tool window (TV.setActivity): reading sweeps along a line and snaps back, in step with the page's lines */
+.tv-hex.do-reading .tv-eye circle { animation: tvRead .5s ease-in-out infinite; }
+.tv-hex.do-viewing .tv-eye circle { animation: tvRoam 2.4s ease-in-out infinite; }
+.tv-hex.do-typing svg { animation: tvTypeBob .2s ease-in-out infinite alternate; }
+.tv-hex.do-typing .tv-eye circle { transform: translate(0, 2.2px); }
+@keyframes tvRead { 0% { transform: translate(-2.3px, 1.8px); } 80% { transform: translate(2.3px, 1.8px); } 100% { transform: translate(-2.3px, 1.8px); } }
+@keyframes tvRoam { 0%, 100% { transform: translate(-2px, 1px); } 25% { transform: translate(1.8px, -.6px); } 50% { transform: translate(2px, 2px); } 75% { transform: translate(-1.2px, 2.2px); } }
+@keyframes tvTypeBob { to { transform: translateY(1.5px); } }
+@keyframes tvPulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.45); opacity: 0; } }
+@keyframes tvBlink { 0%, 91%, 97%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
+
+/* ---------- tool card ---------- */
+.tv-worker { position: relative; width: 180px; height: 56px; box-sizing: border-box; overflow: hidden;
+  border-radius: 10px; border: 1.25px solid var(--tv-working); background: var(--tv-card);
+  display: flex; align-items: center; gap: 10px; padding: 4px 10px 0 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tv-ink); --tv-accent: var(--tv-working); }
+.tv-worker.done { border-color: var(--tv-ok); }
+.tv-worker.error { border-color: var(--tv-error); }
+.tv-worker.notrun { border-color: var(--tv-line); border-style: dashed; opacity: .6; }
+.tv-worker::before { content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--tv-accent); }
+.tv-worker.streaming::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent 38%, rgba(255,255,255,.16) 50%, transparent 62%); animation: tvShimmer 1.4s linear infinite; }
+.tv-worker-badge { position: relative; flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%;
+  border: 1.5px solid var(--tv-accent); color: var(--tv-accent); display: grid; place-items: center; font-size: 15px; line-height: 1; }
+.tv-worker-badge::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--tv-accent); opacity: .14; }
+.tv-worker-orbit { position: absolute; left: -6px; top: -6px; width: 34px; height: 34px; display: none; pointer-events: none; }
+.tv-worker-orbit::after { content: ""; position: absolute; right: -1px; top: 14.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--tv-accent); }
+.tv-worker.running .tv-worker-orbit { display: block; animation: tvOrbit 1.1s linear infinite; }
+.tv-worker-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.tv-worker-name { font: 700 12px/16px ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: nowrap; }
+.tv-worker-status { font-size: 11px; line-height: 14px; color: var(--tv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-worker.error .tv-worker-status { color: var(--tv-error); }
+.tv-worker-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--tv-line); display: none; }
+.tv-worker-bar i { display: block; height: 3px; background: var(--tv-ok); }
+.tv-worker.error .tv-worker-bar i { background: var(--tv-error); }
+.tv-worker.done .tv-worker-bar, .tv-worker.error .tv-worker-bar { display: block; }
+@keyframes tvShimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes tvOrbit { to { transform: rotate(360deg); } }
+
+/* ---------- terminal window ---------- */
+.tv-term { position: relative; box-sizing: border-box; height: 100px; border-radius: 10px; border: 1.25px solid var(--tv-accent); background: #0b0d12;
+  overflow: hidden; --tv-accent: #ff8f70; box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  font: 11px/15px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--tv-ink); }
+.tv-term-bar { display: flex; align-items: center; gap: 5px; height: 19px; padding: 0 8px; background: var(--tv-card); border-bottom: 1px solid var(--tv-line); }
+.tv-term-bar i { width: 7px; height: 7px; border-radius: 50%; background: var(--tv-error); opacity: .8; }
+.tv-term-bar i:nth-child(2) { background: var(--tv-working); }
+.tv-term-bar i:nth-child(3) { background: var(--tv-ok); }
+.tv-term-bar span { margin-left: 6px; font: 600 10px/19px system-ui, sans-serif; color: var(--tv-muted); }
+/* newest line at the bottom; older ones scroll up and fade out under the title bar */
+.tv-term-body { position: relative; height: calc(100% - 19px); overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px); mask-image: linear-gradient(to bottom, transparent 0, #000 20px); }
+.tv-term-lines { position: absolute; left: 10px; right: 10px; bottom: 6px; display: flex; flex-direction: column; gap: 4px; }
+.tv-term-line:not(:last-child) { opacity: .5; }
+.tv-term-cmd { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: break-word; }
+.tv-term-p { color: var(--tv-accent); font-weight: 700; }
+.tv-term-cur { display: inline-block; width: 6px; height: 12px; margin-left: 2px; vertical-align: -2px; background: var(--tv-accent); animation: tvCaret 1s steps(1) infinite; }
+.tv-term-line.typing .tv-term-cur { animation: none; }
+.tv-term-line:not(.running) .tv-term-cur { display: none; }
+.tv-term-out { padding-left: 14px; color: var(--tv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-term-out:empty { display: none; }
+.tv-term-line.running.typed .tv-term-out:empty { display: block; }
+.tv-term-line.running.typed .tv-term-out:empty::before { content: "working"; }
+.tv-term-line.running.typed .tv-term-out:empty::after { content: "…"; animation: tvFade 1.2s ease-in-out infinite; }
+.tv-term-line.done .tv-term-out { color: var(--tv-ok); }
+.tv-term-line.error .tv-term-out { color: var(--tv-error); }
+@keyframes tvCaret { 50% { opacity: 0; } }
+@keyframes tvFade { 50% { opacity: .2; } }
+
+/* ---------- document sheet ---------- */
+.tv-doc { position: relative; box-sizing: border-box; width: 84px; height: 104px; display: flex; flex-direction: column; overflow: hidden;
+  border-radius: 5px 14px 5px 5px; border: 1.25px solid var(--tv-accent); background: var(--tv-card); box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--tv-ink); --tv-accent: #7fd1ff; }
+.tv-doc--code { --tv-accent: #c3e88d; }
+.tv-doc--sheet { --tv-accent: #56d4a8; }
+.tv-doc--image { --tv-accent: #f29bc1; }
+.tv-doc--web { --tv-accent: #8ea2ff; }
+.tv-doc.done { border-color: var(--tv-ok); }
+.tv-doc.error { border-color: var(--tv-error); }
+.tv-doc-head { flex: none; display: flex; align-items: center; gap: 4px; height: 18px; padding: 0 12px 0 6px; border-bottom: 1px solid var(--tv-line); }
+.tv-doc-ic { flex: none; color: var(--tv-accent); font: 700 10px/1 ui-monospace, Menlo, Consolas, monospace; }
+.tv-doc-name { min-width: 0; font: 600 9.5px/12px system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-doc-url { flex: none; display: flex; align-items: center; gap: 2px; height: 9px; margin: 4px 7px 0; padding: 0 3px; border-radius: 5px; background: var(--tv-surface); }
+.tv-doc-url i { width: 3px; height: 3px; border-radius: 50%; background: var(--tv-muted); opacity: .6; }
+.tv-doc-url b { flex: 1; height: 3px; margin-left: 3px; border-radius: 2px; background: var(--tv-line); }
+.tv-doc-page { position: relative; flex: 1; min-height: 0; margin: 7px 8px 0; display: flex; flex-direction: column; gap: 5px; }
+.tv-doc-page i { display: block; flex: none; height: 5px; border-radius: 3px; background: #3a4054; }
+.tv-doc--web .tv-doc-page i:first-child { height: 6px; background: var(--tv-accent); opacity: .55; }
+.tv-doc--code .tv-doc-page i:nth-child(3n+1) { background: #6b5a9e; }
+.tv-doc--code .tv-doc-page i:nth-child(3n+2) { background: #4b6a55; }
+/* a grid of cells; the header row is tinted */
+.tv-doc--sheet .tv-doc-page i { background: transparent; }
+.tv-doc--sheet .tv-doc-page { gap: 5px; background:
+  linear-gradient(rgba(86, 212, 168, .28), rgba(86, 212, 168, .28)) top / 100% 10px no-repeat,
+  repeating-linear-gradient(to right, transparent 0 16px, var(--tv-line) 16px 17px),
+  repeating-linear-gradient(to bottom, transparent 0 9px, var(--tv-line) 9px 10px); }
+.tv-doc-pic { width: 100%; height: 56px; border-radius: 3px; background: #24314a; }
+.tv-doc-pic circle { fill: #ffd580; }
+.tv-doc-pic path { fill: #4b6a8c; }
+/* reading: a highlight steps down the lines, sweeping along each (0.5s a line, in step with the eyes) */
+.tv-doc-scan { position: absolute; left: -2px; right: -2px; top: -2.5px; height: 10px; display: none; pointer-events: none; }
+.tv-doc-scan::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background: var(--tv-accent); opacity: .3; }
+.tv-doc.reading .tv-doc-scan { display: block; animation: tvDocLine 3s steps(6) infinite; }
+.tv-doc.reading .tv-doc-scan::before { animation: tvDocSweep .5s linear infinite; }
+.tv-doc--web.reading .tv-doc-scan { animation: tvDocLine5 2.5s steps(5) infinite; }
+.tv-doc--image .tv-doc-scan { top: 0; height: 2px; border-radius: 1px; background: var(--tv-accent); box-shadow: 0 0 8px var(--tv-accent); }
+.tv-doc--image .tv-doc-scan::before { display: none; }
+.tv-doc--image.reading .tv-doc-scan { animation: tvDocImg 1.6s ease-in-out infinite alternate; }
+.tv-doc-foot { flex: none; height: 17px; padding: 0 6px; font-size: 9.5px; line-height: 17px; color: var(--tv-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tv-doc.done .tv-doc-foot { color: var(--tv-ok); }
+.tv-doc.error .tv-doc-foot { color: var(--tv-error); }
+@keyframes tvDocLine { to { transform: translateY(60px); } }
+@keyframes tvDocLine5 { to { transform: translateY(50px); } }
+@keyframes tvDocSweep { to { width: 100%; } }
+@keyframes tvDocImg { to { transform: translateY(54px); } }
+
+/* ---------- thought bubble ---------- */
+.tv-bubble { box-sizing: border-box; background: var(--tv-surface); border: 1.5px solid var(--tv-thinking); border-radius: 64px;
+  padding: 24px 34px; color: #c9cde0; font: 400 12px/19px ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; }
+.tv-bubble-dot { position: absolute; box-sizing: border-box; border-radius: 50%; background: var(--tv-surface); border: 1.5px solid var(--tv-thinking); pointer-events: none; }
+
+/* ---------- small parts made by tv-kit.js ---------- */
+.tv-fx { position: absolute; pointer-events: none; box-sizing: border-box; border-radius: 50%; }
+.tv-edges { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tv-edges path { fill: none; stroke: var(--tv-line); stroke-width: 1.5; }
+.tv-pill { box-sizing: border-box; min-width: 100px; height: 28px; padding: 0 14px; border-radius: 14px; background: var(--tv-card);
+  border: 1px solid var(--tv-line); display: inline-grid; place-items: center; font: 400 11px system-ui, sans-serif; color: var(--tv-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-hex.current .tv-hex-pulse, .tv-hex.active .tv-eye, .tv-hex.waiting .tv-eye, .tv-worker.running .tv-worker-orbit { animation: none; }
+  .tv-hex.do-reading .tv-eye circle, .tv-hex.do-viewing .tv-eye circle, .tv-hex.do-typing svg, .tv-term-cur,
+  .tv-term-line.running.typed .tv-term-out:empty::after, .tv-doc.reading .tv-doc-scan, .tv-doc.reading .tv-doc-scan::before { animation: none; }
+  .tv-doc.reading .tv-doc-scan::before { width: 100%; }
+  .tv-worker.streaming::after, .tv-worker-orbit { display: none !important; }
+  .tv-eye circle, .tv-hex-glow { transition: none; }
+}
+
+/* ---------- looks: one per personality (src/personas.js; the faces are drawn by TV.LOOKS in tv-kit.js) ---------- */
+/* A look is set on <body data-look="…"> (TV.setLook). It changes the colors everything is drawn in, the backdrop
+   (--tv-stage, used by the page for its stage), and the orchestrator's face. Sage is the kit's own colors. */
+body[data-look="sage"] { --tv-stage: radial-gradient(120% 60% at 50% 52%, rgba(179, 146, 240, .07), transparent 70%); }
+body[data-look="hype"] { --tv-bg: #160d14; --tv-surface: #21131e; --tv-card: #2c1a28; --tv-line: #4a2a41; --tv-muted: #b99cb0;
+  --tv-thinking: #ff7ab8; --tv-hexfill: #47183a;
+  --tv-stage: radial-gradient(90% 55% at 50% 100%, rgba(255, 122, 184, .17), transparent 70%), radial-gradient(60% 40% at 88% 0%, rgba(255, 180, 84, .1), transparent 70%); }
+body[data-look="skeptic"] { --tv-bg: #0d0f12; --tv-surface: #15181d; --tv-card: #1c2027; --tv-line: #2f353f; --tv-muted: #8d97a5;
+  --tv-thinking: #8fb3d9; --tv-hexfill: #1c2a3a;
+  --tv-stage: linear-gradient(rgba(143, 179, 217, .055) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, rgba(143, 179, 217, .055) 1px, transparent 1px) 0 0 / 24px 100%; }
+body[data-look="gremlin"] { --tv-bg: #0a100b; --tv-surface: #111a12; --tv-card: #17241a; --tv-line: #29422d; --tv-muted: #93a895;
+  --tv-thinking: #9be564; --tv-hexfill: #1b3a1a;
+  --tv-stage: repeating-linear-gradient(135deg, rgba(155, 229, 100, .05) 0 10px, transparent 10px 26px); }
+body[data-look="zen"] { --tv-bg: #13110e; --tv-surface: #1b1814; --tv-card: #24201a; --tv-line: #3b3429; --tv-muted: #a89e8f;
+  --tv-thinking: #d9b98c; --tv-hexfill: #3a2f20;
+  --tv-stage: radial-gradient(circle at 50% 112%, rgba(217, 185, 140, .15) 0 42%, transparent 43%), linear-gradient(to bottom, transparent 55%, rgba(217, 185, 140, .06)); }
+
+/* the face each look wears */
+.tv-acc { display: none; pointer-events: none; }
+body[data-look="sage"] .tv-acc-sage, body[data-look="hype"] .tv-acc-hype, body[data-look="skeptic"] .tv-acc-skeptic,
+body[data-look="gremlin"] .tv-acc-gremlin, body[data-look="zen"] .tv-acc-zen { display: inline; }
+.tv-acc .s { fill: none; stroke: #f5f1ff; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.tv-acc .a { fill: var(--tv-c); }
+.tv-acc .c { fill: var(--tv-c); opacity: .45; }
+.tv-acc .lid { fill: var(--tv-fill); }
+.tv-acc .halo { stroke: var(--tv-c); opacity: .55; }
+.tv-acc-sage .s { stroke: #e5c07b; stroke-width: 1; }
+.tv-acc .star { fill: #ffe9a8; transform-box: fill-box; transform-origin: center; animation: tvTwinkle 1.8s ease-in-out infinite; }
+.tv-acc .star.b { animation-delay: .9s; }
+.tv-acc-gremlin { transform-box: fill-box; transform-origin: center bottom; animation: tvTwitch 4.6s ease-in-out infinite; }
+@keyframes tvTwinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.45); opacity: .4; } }
+@keyframes tvTwitch { 0%, 88%, 100% { transform: none; } 91% { transform: rotate(-5deg); } 94% { transform: rotate(4deg); } }
+/* eyes: Hype's are wide, Gremlin's are two sizes, Zen's are half closed */
+body[data-look="hype"] .tv-hex:not(.tv-hex--agent) .tv-eye circle { r: 3px; }
+body[data-look="gremlin"] .tv-hex:not(.tv-hex--agent) .tv-eye.l { scale: 1.18; }
+body[data-look="gremlin"] .tv-hex:not(.tv-hex--agent) .tv-eye.r { scale: .8; }
+body[data-look="zen"] .tv-hex:not(.tv-hex--agent) .tv-eye { scale: 1 .56; }
+/* tempo: how fast the hexagon pulses while it works, and how often it blinks */
+body[data-look="hype"] .tv-hex.current .tv-hex-pulse { animation-duration: 1.1s; }
+body[data-look="gremlin"] .tv-hex.current .tv-hex-pulse { animation-duration: .85s; }
+body[data-look="zen"] .tv-hex.current .tv-hex-pulse { animation-duration: 3.4s; }
+body[data-look="zen"] .tv-hex.active .tv-eye, body[data-look="zen"] .tv-hex.waiting .tv-eye { animation-duration: 9s; }
+@media (prefers-reduced-motion: reduce) { .tv-acc .star, .tv-acc-gremlin { animation: none; } }
