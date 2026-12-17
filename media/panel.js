@@ -1,7 +1,7 @@
 /* Claude Thinking Visualizer: the webview. Turns transcript events into tv-kit scenes.
    Events (from src/transcript.js): prompt, thinking, text, tool, result, agentStart, agentEnd, turnEnd, interrupt.
-   Plus `say` (from src/voice.js, live only): a remark by the visualizer's personality about what is going on.
-   Layout, top to bottom: chat stream (your prompts, Claude's thoughts and replies, the personality's remarks) ·
+   Plus `say` (from src/voice.js, live only): the personality's report of what Claude thought and did (it stands in for the thoughts marked `told`).
+   Layout, top to bottom: chat stream (your prompts, Claude's thoughts and replies, the personality's reports) ·
    Claude hexagon (its personality's stats to its left, its status to its right) ·
    sub-agent row(s) · tool windows (the terminal, then the documents being read) · tool-card grid.
    Slots are sticky: a card, document or sub-agent keeps its slot while others come and go. */
@@ -16,7 +16,7 @@
   // need the room, but never above HEX_MIN). The chat fills everything above Claude, from the very top of the stage
   // down to TAIL_GAP above the hexagon, so old messages float up and leave off the top edge.
   // Sub-agent rows start ROW_OFF below the hexagon's top.
-  // AG_COL / AG_ROW: a sub-agent's column and row, with room for its rank rings, 2-line name, model and 3-line activity.
+  // AG_COL / AG_ROW: a sub-agent's column and row, with room for its aura, 2-line name, model and 3-line activity.
   // The hexagon's size depends on the model (TV.setModel); S.ex is how much further than the plain hexagon it reaches,
   // and everything that hangs off it (chat, tail, name, status, the rows below) keeps that much more distance.
   var PAD = 12, CHAT_W = 560, TAIL_GAP = 42, HEX_MIN = 110, ROW_OFF = 74, AG_COL = 132, AG_ROW = 134, AG_LABEL = 44, CARD_W = 180, CARD_H = 56, CARD_GAP = 10, MAX_CARDS = 8;
@@ -235,17 +235,18 @@
   }
   var CHAT_KEEP = 12;                                   // older messages are well above the fade by then
   // kind: user | thought | reply | pending (Claude thinking, no text yet: animated dots, replaced by what comes next)
-  //   | say (a remark by the personality: not Claude's words, so it is drawn apart, on the left, under its name)
+  //   | say (the personality's report of what Claude thought and did: the hexagon talking, under the personality's name)
   function chatAdd(kind, text) {
-    var cpl = Math.max(18, Math.floor((Math.min(stage.clientWidth - 2 * PAD, CHAT_W) * 0.82 - 30) / 6.4));
-    var t = kind === 'pending' ? '' : gist(text, cpl * (kind === 'say' ? 5 : 3), kind === 'thought');    // ~3 lines (a remark: 5); CSS clamps as a backstop
+    // characters per line: a report's bubble is wider than the others (92% of the chat, not 82%: see panel.css)
+    var cpl = Math.max(18, Math.floor((Math.min(stage.clientWidth - 2 * PAD, CHAT_W) * (kind === 'say' ? 0.92 : 0.82) - 30) / 6.4));
+    var t = kind === 'pending' ? '' : gist(text, cpl * (kind === 'say' ? 6 : 3), kind === 'thought');    // ~3 lines (a report: 6); CSS clamps as a backstop
     if (kind !== 'pending' && !t) return null;
-    // a remark goes in above Claude's thinking dots (Claude is still thinking); anything else replaces them
-    var dots = kind === 'say' ? S.pending : null;
-    if (!dots) chatUnpend(true);
+    // whatever comes next takes the place of the thinking dots (a report too: with the dots under it, a long one would
+    // not fit above Claude in a narrow panel; they come back under it when Claude's next thought starts)
+    chatUnpend(true);
     var before = S.chatIn.offsetHeight;
     var m = el('div', 'msg ' + kind, null);
-    S.chatIn.insertBefore(m, dots);
+    S.chatIn.appendChild(m);
     if (kind === 'pending') {
       el('span', 'dots', m).innerHTML = '<i></i><i></i><i></i>';
       S.pendT = el('span', 'pend-t', m, ''); S.pending = m;
@@ -277,7 +278,7 @@
     var last = S.chatIn.lastElementChild, show = !!last && !last.classList.contains('user') && !S.turnOver;
     S.tail.forEach(function (d) { d.classList.toggle('show', show); });
   }
-  // the personality speaks: a bubble of its own, a little bounce, and a line in the timeline
+  // the personality reports: a bubble of its own, a little bounce, and a line in the timeline
   function say(ev) {
     var m = chatAdd('say', ev.text);
     if (!m) return;
@@ -565,7 +566,7 @@
     if (v.state === 'needs-key') return 'The voice needs a Claude API key';
     if (v.state === 'needs-install') return 'The voice needs its packages: run “npm run deploy”';
     if (v.state === 'error') return 'Voice paused: ' + (v.note || 'something went wrong');
-    return 'Speaks up' + (v.every ? ' about every ' + v.every + 's' : '') + ' while Claude works';
+    return 'Reports' + (v.every ? ' about every ' + v.every + 's' : '') + ' while Claude works';
   }
   // the five stats beside the hexagon: a short name (the full one where there's room), a bar and the number
   function drawStats() {
@@ -583,6 +584,12 @@
     // the bars slide to the new personality's numbers (CSS)
     P.stats.forEach(function (s, i) { var r = box.children[i], n = +p.stats[s.key] || 0; r.dataset.key = s.key; r.querySelector('i').style.width = n + '%'; r.querySelector('.v').textContent = n; });
   }
+  // the choices scroll (three rows show at a time): keep the one that is picked in sight
+  function showPicked() {
+    var pick = $('p-pick'), b = pick.querySelector('[aria-checked="true"]');
+    if (!b || !pick.clientHeight) return;                // (folded away: it is shown again when the picker opens)
+    if (b.offsetTop < pick.scrollTop || b.offsetTop + b.offsetHeight > pick.scrollTop + pick.clientHeight) pick.scrollTop = b.offsetTop;
+  }
   function drawPersona() {
     var p = who();
     if (!p) return;
@@ -594,6 +601,7 @@
       P.list.forEach(function (x) { var b = el('button', 'p-chip', pick, x.glyph + ' ' + x.label); b.dataset.id = x.id; b.setAttribute('role', 'radio'); b.title = x.tagline; });
     }
     [].forEach.call(pick.children, function (b) { b.setAttribute('aria-checked', String(b.dataset.id === p.id)); });
+    showPicked();
     $('p-voice').textContent = voiceWords(v);
     $('p-voice').parentNode.classList.toggle('warn', v.on && v.state !== 'on');
     $('p-key').hidden = !(v.on && v.state === 'needs-key');
@@ -618,6 +626,7 @@
     pOpen = open;
     document.body.classList.toggle('p-collapsed', !open);
     $('p-toggle').setAttribute('aria-expanded', String(open));
+    if (open) showPicked();
     layout();
   }
   $('p-toggle').onclick = function () { setPersonaOpen(!pOpen); saveState(); };
@@ -644,7 +653,7 @@
     switch (ev.type) {
       // the model this agent runs on: first seen, or changed (you ran /model). ev.tier: see TV.setModel
       case 'model': {
-        if (sub) {                                         // sub-agents keep their size: rank rings and a name line
+        if (sub) {                                         // sub-agents keep their size: the aura and a name line
           TV.setModel(sub.hex, ev.tier, { size: false });
           sub.modelName = ev.name; agentModelLine(sub);
           break;
@@ -662,15 +671,15 @@
         }
         break;
       }
-      // how hard the agent is set to think (ev.rank: low 1 … max 5): dots orbiting Claude while it thinks, and the
-      // level beside its name. Sub-agents have no room for an orbit: their model line names the level.
+      // how hard the agent is set to think (ev.rank: low 1 … max 5): Claude's pulse while it thinks (TV.setEffort), and
+      // the level beside its name. A sub-agent's model line names its level.
       case 'effort': {
         if (sub) { sub.effort = ev; agentModelLine(sub); break; }
         var had = S.effort;
         S.effort = ev;
         S.ex = TV.setEffort(S.hex, ev.rank, { boost: !!ev.base }) - HEX_REACH;
         nameLabel();
-        layout();                                          // a wider orbit: what's around Claude makes room
+        layout();                                          // the name is longer or shorter now
         if (had) {                                         // a change mid-session
           (ev.rank >= had.rank ? TV.burst : TV.absorb)(S.hex, TV.ACCENT);
           tlAdd(ev, { glyph: '◌', color: TV.ACCENT, title: 'Effort', detail: ev.base ? ev.level + ' for this turn (setting: ' + ev.base + ')'
@@ -694,8 +703,10 @@
         var amount = ev.tokens || (ev.text || '').length + (ev.durMs || 0) / 20;
         if (sub) { sub.thinkingLen += amount; agentAct(sub, 'thinking' + secs, 'thinking'); break; }
         S.thinkingLen += amount;
-        if (ev.text) chatAdd('thought', ev.text);          // every thought with text is its own bubble
-        else chatPending(ev.durMs ? fmt(ev.durMs) : '');   // no text (updates/omitted modes): the dots bubble
+        // told: the personality is about to retell this thought (src/voice.js), so the chat shows dots until its
+        // report arrives; the thought as Claude wrote it is the Thought step in the timeline
+        if (ev.text && !ev.told) chatAdd('thought', ev.text);          // every thought with text is its own bubble
+        else chatPending(ev.durMs && !ev.told ? fmt(ev.durMs) : '');   // no text (updates/omitted modes), or retold: the dots bubble
         setMain('thinking'); flow(true); status('thinking' + secs);
         // how long, and how much it really thought ("2.5s · 1.4k tokens"): a high setting doesn't mean every thought is long
         if (ev.text || ev.durMs >= 2000 || ev.tokens >= 1000)

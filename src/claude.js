@@ -1,10 +1,15 @@
-// The one place that talks to the Claude API: it asks Claude for a personality's next remark.
+// The one place that talks to the Claude API: it asks Claude for a personality's next report.
 // Uses the official SDK (@anthropic-ai/sdk), loaded only when the voice first speaks, so the rest of the
 // visualizer works without it (a copy of the extension that has no node_modules just has no voice).
 'use strict';
 
 const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2'];
-const DEFAULT_MODEL = 'claude-opus-5-5';
+// Haiku by default: a report goes out every few seconds while Claude works, and Haiku is quick and costs little.
+const DEFAULT_MODEL = 'claude-haiku-5-5';
+// If a model declines for policy reasons, the API can retry on its default fallback model in the same call.
+// Haiku 5.5 has no server-side fallback, so the parameter is left out for it (a declined report is just not said).
+const NO_FALLBACK = ['claude-haiku-5-5'];
+const FALLBACK = { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' };
 
 // Why the voice can't speak. kind: needs-install (no SDK) · needs-key (no credentials, or they were refused) ·
 // busy (rate limited) · offline (couldn't connect) · error (anything else the API said).
@@ -19,7 +24,7 @@ function short(s, n) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(
 // (ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, or an `ant auth login` profile).
 // The SDK takes ANTHROPIC_API_KEY before a sign-in, so an old key left in the environment hides a working sign-in:
 // when that key is refused, the request is sent once more with the sign-in, which is then kept.
-// Returns ask({ system, user, model }) -> the remark's text ('' if Claude declined to write one).
+// Returns ask({ system, user, model }) -> the report's text ('' if Claude declined to write one).
 function makeAsk(getKey, load = loadSdk) {
   let client = null, clientKey = null, skipEnvKey = false;
   return async function ask({ system, user, model }) {
@@ -30,13 +35,12 @@ function makeAsk(getKey, load = loadSdk) {
     try {
       // (apiKey: null = don't read ANTHROPIC_API_KEY; the SDK then looks for a sign-in)
       if (!client || key !== clientKey) { client = key ? new Anthropic({ apiKey: key }) : skipEnvKey ? new Anthropic({ apiKey: null }) : new Anthropic(); clientKey = key; }
+      const id = MODELS.includes(model) ? model : DEFAULT_MODEL;
       const send = c => c.beta.messages.create({
-        model: MODELS.includes(model) ? model : DEFAULT_MODEL,
-        max_tokens: 4096,                              // thinking is always on: this covers it and a one-line remark
-        output_config: { effort: 'low' },              // a quip, not a proof
-        // if the model declines for policy reasons, the API retries on its default fallback model in the same call
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
+        model: id,
+        max_tokens: 4096,                              // thinking is always on: this covers it and a one-line report
+        output_config: { effort: 'low' },              // a retelling, not a proof
+        ...(NO_FALLBACK.includes(id) ? {} : FALLBACK),
         system,
         messages: [{ role: 'user', content: user }],
       }, { timeout: 45000, maxRetries: 1 });

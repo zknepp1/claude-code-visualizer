@@ -74,18 +74,28 @@
   // the hexagon's own units (its box is 48 across, centered on 0,0; the eyes sit at x ±7.5, y -1).
   // Every orchestrator hexagon carries all of them; CSS shows the one whose look is on.
   var LOOKS = {
-    // half-moon reading glasses
-    sage: '<path class="s" d="M-13.2,.6a5.7,5.7 0 0 0 11.4,0M1.8,.6a5.7,5.7 0 0 0 11.4,0M-1.8,.6q1.8,-1.7 3.6,0"/>',
-    // a big smile, rosy cheeks, and sparkles that twinkle
+    // a wizard: a pointed hat with a gold star, half-moon glasses, and a long white beard under a drooping mustache
+    sage: '<path class="beard" d="M-12.5,6.4Q-6,9.6 0,7.6Q6,9.6 12.5,6.4Q11.5,18 0,27.5Q-11.5,18 -12.5,6.4z"/><path class="tash" d="M0,7.2Q-4,10.8 -9.8,8.4Q-5,6 0,5.6Q5,6 9.8,8.4Q4,10.8 0,7.2z"/>' +
+      '<path class="s" d="M-13.2,.6a5.7,5.7 0 0 0 11.4,0M1.8,.6a5.7,5.7 0 0 0 11.4,0M-1.8,.6q1.8,-1.7 3.6,0"/>' +
+      '<path class="hat" d="M-10.8,-15Q-3.5,-24 4.6,-33.5Q4.6,-24 10.8,-15Q0,-18 -10.8,-15z"/><path class="hat" d="M-19.5,-13Q0,-20.5 19.5,-13Q0,-10 -19.5,-13z"/>' +
+      '<path class="au" d="M0.4,-25.3L1.1,-23.5L3,-23.4L1.5,-22.2L2,-20.4L0.4,-21.5L-1.2,-20.4L-0.7,-22.2L-2.2,-23.4L-0.3,-23.5z"/>',
+    // a cheerleader: a big smile, rosy cheeks, a bow, two pom-poms that shake, and sparkles that twinkle (its eyes are wide: tv-kit.css)
     hype: '<path class="s" d="M-5,8.3q5,4.6 10,0"/><circle class="c" cx="-13" cy="6" r="2"/><circle class="c" cx="13" cy="6" r="2"/>' +
+      '<path class="a" d="M0,-21.4L-8,-26.6V-16.4zM0,-21.4L8,-26.6V-16.4z"/><circle class="tash" cx="0" cy="-21.4" r="1.7"/>' +
+      '<path class="a pom" d="M-20.5,8.7L-19.3,11.2L-16.8,10.1L-17.5,12.8L-14.8,13.5L-17.1,15.1L-15.5,17.4L-18.3,17.2L-18.5,20L-20.5,18L-22.5,20L-22.7,17.2L-25.5,17.4L-23.9,15.1L-26.2,13.5L-23.5,12.8L-24.2,10.1L-21.7,11.2z"/><path class="a pom b" d="M20.5,8.7L21.7,11.2L24.2,10.1L23.5,12.8L26.2,13.5L23.9,15.1L25.5,17.4L22.7,17.2L22.5,20L20.5,18L18.5,20L18.3,17.2L15.5,17.4L17.1,15.1L14.8,13.5L17.5,12.8L16.8,10.1L19.3,11.2z"/>' +
       '<path class="star" d="M17,-22.5l1.3,3.2 3.2,1.3 -3.2,1.3 -1.3,3.2 -1.3,-3.2 -3.2,-1.3 3.2,-1.3z"/>' +
       '<path class="star b" d="M-18.5,-13l.9,2.1 2.1,.9 -2.1,.9 -.9,2.1 -.9,-2.1 -2.1,-.9 2.1,-.9z"/>',
-    // heavy eyelids, one eyebrow raised, a flat mouth
-    skeptic: '<path class="lid" d="M-13,-7.2h11v4.4h-11zM2,-7.2h11v2.6h-11z"/><path class="s" d="M-12.5,-8.6L-3,-7.4M3,-10.4L12.5,-12.6M-4.5,9.6h7l2.4,-1.3"/>',
-    // horns and a zigzag grin (its eyes are two sizes: tv-kit.css)
-    gremlin: '<path class="a" d="M-15,-13.5L-19.5,-24L-8.5,-17.5zM15,-13.5L19.5,-24L8.5,-17.5z"/><path class="s" d="M-7,8L-4.7,11L-2.3,8L0,11L2.3,8L4.7,11L7,8"/>',
-    // a small smile, a dot on the brow and a faint halo (its eyes are half closed: tv-kit.css)
-    zen: '<path class="s" d="M-4,9q4,2.6 8,0"/><circle class="a" cx="0" cy="-11.5" r="1.5"/><path class="s halo" d="M-9,-25.5q9,-4 18,0"/>',
+    // a grumpy old man: heavy eyelids under bushy white eyebrows, a frown, a lined forehead, and tufts of white hair at the sides
+    skeptic: '<path class="lid" d="M-13,-7.2h11v3.4h-11zM2,-7.2h11v3.4h-11z"/><path class="brow" d="M-13.2,-10.6L-3.2,-6.8M3.2,-6.8L13.2,-10.6"/>' +
+      '<path class="s thin" d="M-5,-14.6h10M-3.2,-17.2h6.4"/><path class="s" d="M-5,11.4q5,-3.6 10,0"/>' +
+      '<path class="hair" d="M-17.4,-12Q-23.6,-12.6 -22.6,-7.4Q-25,-4.6 -21.8,-1.4Q-20.4,-.6 -19.05,-1.4V-11z"/><path class="hair" d="M17.4,-12Q23.6,-12.6 22.6,-7.4Q25,-4.6 21.8,-1.4Q20.4,-.6 19.05,-1.4V-11z"/>',
+    // a teenager: headphones, bored eyelids, one raised eyebrow, a smirk, and a bubble of gum that grows and pops
+    gremlin: '<path class="band" d="M-20.4,-5C-20.4,-19.5 -12,-26.8 0,-26.8C12,-26.8 20.4,-19.5 20.4,-5"/><rect class="a" x="-25" y="-8.4" width="6.4" height="13.6" rx="2.8"/><rect class="a" x="18.6" y="-8.4" width="6.4" height="13.6" rx="2.8"/>' +
+      '<path class="lid" d="M-13,-7.2h11v3h-11zM2,-7.2h11v3h-11z"/><path class="s" d="M-12.5,-8.8L-3,-8M3,-10.4L12.5,-12.6M-4.6,9.4h4.6l2.4,-1.3"/>' +
+      '<g class="gum"><circle cx="3.6" cy="11.4" r="4.6"/><path class="s thin" d="M1.5,9.3q1.2,-1.5 3.1,-1.3"/></g>',
+    // a yoga teacher: a headband with a lotus on it, and an easy smile (its eyes are half closed: tv-kit.css)
+    zen: '<path class="a" d="M-19,-11.2Q0,-15.6 19,-11.2V-8.4Q0,-12.8 -19,-8.4z"/><path class="s" d="M-4.5,8.6q4.5,3 9,0"/>' +
+      '<path class="c" d="M0,-21.6Q-7,-21.8 -9.4,-27.6Q-3.2,-27.4 0,-21.6zM0,-21.6Q7,-21.8 9.4,-27.6Q3.2,-27.4 0,-21.6z"/><path class="a" d="M0,-31Q3.6,-26 0,-21.6Q-3.6,-26 0,-31z"/>',
     // a fedora pulled low over the eyes (crown, band, brim) and a wry mouth
     detective: '<path class="hat" d="M-11.5,-12C-11.5,-22 -9,-26.5 -4.5,-26.5Q0,-24.5 4.5,-26.5C9,-26.5 11.5,-22 11.5,-12z"/>' +
       '<path class="a" d="M-11.5,-16.4Q0,-19 11.5,-16.4L11.5,-13Q0,-15.6 -11.5,-13z"/>' +
@@ -99,17 +109,20 @@
     robot: '<path class="s" d="M0,-21.6v-6"/><circle class="a lamp" cx="0" cy="-29.6" r="2.1"/>' +
       '<rect class="s vis" x="-14.6" y="-8.6" width="29.2" height="15.2" rx="2.6"/><circle class="a" cx="-16.9" cy="-1" r="1.2"/><circle class="a" cx="16.9" cy="-1" r="1.2"/>' +
       '<path class="s" d="M-6,9.2h12v4h-12zM-3,9.2v4M0,9.2v4M3,9.2v4"/>',
-    // grey hair in a bun with two knitting needles through it, round gold glasses, a smile and rosy cheeks
+    // a grandma: grey hair in a bun with two knitting needles through it, round gold glasses, a smile, rosy cheeks, and a cookie for you
     nana: '<path class="s" d="M-6.6,-30.4L5.4,-19.6M6.6,-30.4L-5.4,-19.6"/><circle class="hair" cx="0" cy="-24" r="5.2"/>' +
       '<path class="hair" d="M-17.4,-11.9L-14.72,-13.5L-4.33,-19.5Q0,-22 4.33,-19.5L14.72,-13.5L17.4,-11.9Q8,-15.6 0,-15.8Q-8,-15.6 -17.4,-11.9z"/>' +
       '<circle class="gold" cx="-7.5" cy="-1" r="6.8"/><circle class="gold" cx="7.5" cy="-1" r="6.8"/><path class="gold" d="M-.9,-2.4q.9,-1 1.8,0"/>' +
-      '<path class="s" d="M-4,9.4q4,3 8,0"/><circle class="c" cx="-14" cy="7" r="1.8"/><circle class="c" cx="14" cy="7" r="1.8"/>',
-    // eyebrows tilted up in the middle, a wobbly mouth, and a drop of sweat that keeps falling (its pupils are small: tv-kit.css)
-    worrier: '<path class="s" d="M-12.8,-8L-3.4,-11.6M3.4,-11.6L12.8,-8M-6,10.4q1.5,-2.2 3,0t3,0t3,0t3,0"/>' +
+      '<path class="s" d="M-4,9.4q4,3 8,0"/><circle class="c" cx="-14" cy="7" r="1.8"/><circle class="c" cx="14" cy="7" r="1.8"/>' +
+      '<circle class="cookie" cx="20" cy="15.4" r="5"/><circle class="dk" cx="18.4" cy="13.8" r=".9"/><circle class="dk" cx="21.8" cy="14.6" r=".9"/><circle class="dk" cx="19.4" cy="17.4" r=".9"/>',
+    // an anxious mom: bobbed hair, eyebrows tilted up in the middle, a wobbly mouth, and a drop of sweat that keeps falling (its pupils are small: tv-kit.css)
+    worrier: '<path class="bob" d="M-23.4,7.6V-9.5C-23.4,-19.5 -13,-26.4 0,-26.4C13,-26.4 23.4,-19.5 23.4,-9.5V7.6Q21.2,9.6 19.05,7.6V-8.6Q4,-12.5 -5,-21Q-9,-12.5 -19.05,-8.6V7.6Q-21.2,9.6 -23.4,7.6z"/>' +
+      '<path class="s" d="M-12.8,-8L-3.4,-11.6M3.4,-11.6L12.8,-8M-6,10.4q1.5,-2.2 3,0t3,0t3,0t3,0"/>' +
       '<path class="drop" d="M17.2,-19q2.5,3.6 2.5,5.1a2.5,2.5 0 0 1 -5,0q0,-1.5 2.5,-5.1z"/>',
-    // a sheet: straight sides down to a scalloped hem, and a round mouth (its eyes are hollow: tv-kit.css)
+    // a Victorian ghost: a top hat worn at a tilt, a sheet with straight sides down to a scalloped hem, and a round mouth (its eyes are hollow: tv-kit.css)
     ghost: '<path class="sheet" d="M-19.05,5V20.6q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0V5"/>' +
-      '<ellipse class="dk" cx="0" cy="11.6" rx="2.6" ry="3.3"/>',
+      '<ellipse class="dk" cx="0" cy="11.6" rx="2.6" ry="3.3"/>' +
+      '<g transform="rotate(-9 0 -18)"><path class="hat" d="M-8.2,-17.6V-32h16.4V-17.6z"/><path class="a" d="M-8.2,-22.4h16.4v3.4h-16.4z"/><path class="hat" d="M-14.4,-18.8h28.8v2.6h-28.8z"/></g>',
     // scowling eyebrows, a monocle on a chain, a mustache curled up at the ends over a smirk, and a high collar
     villain: '<path class="a" d="M-18.6,10.6L-24,-1.5L-13.6,13.6zM18.6,10.6L24,-1.5L13.6,13.6z"/>' +
       '<path class="s" d="M-13.4,-12.4L-3.2,-8.8M3.2,-8.8L13.4,-12.4"/><circle class="gold" cx="7.5" cy="-1" r="7"/><path class="gold thin" d="M13.6,2.6q3.6,5.6 1.8,11.4"/>' +
@@ -128,13 +141,10 @@
     var el = div('tv-hex' + (opts.agent ? ' tv-hex--agent' : ''));
     if (opts.color) el.style.setProperty('--tv-c', opts.color);
     var eye = function (x) { return '<g class="tv-eye ' + (x < 0 ? 'l' : 'r') + '"><ellipse cx="' + x + '" cy="-1" rx="5" ry="5.6"/><circle cx="' + x + '" cy="-1" r="2.4"/></g>'; };
-    // rank rings (see setModel): hidden until the node is given a model tier that wears them
-    var rings = RING_K.map(function (k, i) { return '<path class="tv-hex-ring r' + (i + 1) + '" d="' + hexPath(k) + '"/>'; }).join('') +
-      '<path class="tv-hex-spark" pathLength="100" d="' + hexPath(RING_K[RING_K.length - 1]) + '"/>';
-    el.innerHTML = '<div class="tv-hex-glow"></div><svg viewBox="-24 -24 48 48" aria-hidden="true">' + rings +
+    // the aura is the model's (see setModel); the pulse is the wave it sends out while it works (see setEffort)
+    el.innerHTML = '<div class="tv-hex-aura"></div><div class="tv-hex-glow"></div><svg viewBox="-24 -24 48 48" aria-hidden="true">' +
       '<path class="tv-hex-pulse" d="' + HEX + '"/><path class="tv-hex-body" d="' + HEX + '"/>' +
-      (opts.face === false ? '<text class="tv-hex-glyph" text-anchor="middle" dominant-baseline="central">◆</text>' : eye(-7.5) + eye(7.5) + (opts.agent ? '' : faces())) + '</svg>' +
-      '<div class="tv-hex-orbit"></div>';       // effort dots (see setEffort)
+      (opts.face === false ? '<text class="tv-hex-glyph" text-anchor="middle" dominant-baseline="central">◆</text>' : eye(-7.5) + eye(7.5) + (opts.agent ? '' : faces())) + '</svg>';
     setHex(el, { state: 'idle' });
     return el;
   }
@@ -157,13 +167,13 @@
     el.style.setProperty('--tv-px', g[0].toFixed(2) + 'px');
     el.style.setProperty('--tv-py', g[1].toFixed(2) + 'px');
   }
-  // ---------- model tiers: a bigger model is a bigger hexagon wearing more rank rings ----------
-  // tier: 0 unknown (the plain hexagon) · 1 Haiku · 2 Sonnet · 3 Opus · 4 Fable (from src/model.js)
-  var MODEL_LOOK = [{ scale: 1, rings: 0 }, { scale: .83, rings: 0 }, { scale: 1, rings: 1 }, { scale: 1.12, rings: 2 }, { scale: 1.25, rings: 3 }];
-  var RING_K = [1.16, 1.3, 1.44];                  // each ring: the hexagon's outline, this many times its size
-  function hexPath(k) { return HEX.replace(/-?\d+\.\d+/g, function (n) { return (n * k).toFixed(2); }); }
+  // ---------- model tiers: a bigger model is a bigger hexagon with a wider, brighter aura ----------
+  // tier: 0 unknown (the plain hexagon, no aura) · 1 Haiku · 2 Sonnet · 3 Opus · 4 Fable (from src/model.js)
+  // scale: how big the hexagon is drawn. room: how much further than the hexagon itself what hangs off it (name,
+  // chat) should keep away, so a bigger aura has space to breathe. The aura itself is tv-kit.css: .tv-hex-aura.
+  var MODEL_LOOK = [{ scale: 1, room: 1 }, { scale: .83, room: 1 }, { scale: 1, room: 1.06 }, { scale: 1.12, room: 1.12 }, { scale: 1.25, room: 1.18 }];
   // Draw el as a model of this tier. The size change animates (CSS), except while quiet / reduced motion.
-  // opts.size === false: keep the node's size and only add the rings (sub-agents: their row has no room to grow).
+  // opts.size === false: keep the node's size and only give it the aura (sub-agents: their row has no room to grow).
   // Size is the CSS `scale` property, so the layout box (and every center() the animations aim at) stays put, and
   // it composes with the transform animations (windUp, shake). Returns how far the drawing now reaches from its
   // center, in px, so the caller can make room around it.
@@ -177,30 +187,21 @@
     return fit(el);
   }
 
-  // ---------- effort: dots orbiting the hexagon while it thinks, one per level (low 1 … max 5) ----------
-  // They circle just outside the outermost ring, so a bigger model's orbit is wider. rank 0: no dots.
-  // opts.boost: this turn's level was raised above the setting (the dots burn brighter).
-  var ORBIT_GAP = 5, DOT = 3.5;
+  // ---------- effort: how hard it is set to think (low 1 … max 5), shown by its pulse while it thinks ----------
+  // The waves themselves are CSS (tv-kit.css: .tv-hex.thinking[data-effort]): slow and faint at low, quick and bold
+  // at max. rank 0: not known, the ordinary pulse.
+  // opts.boost: this turn's level was raised above the setting (the waves are white).
   function setEffort(el, rank, opts) {
-    rank = Math.max(0, Math.min(5, +rank || 0));
-    var orbit = el.querySelector('.tv-hex-orbit');
-    if (orbit && +el.dataset.effort !== rank) {
-      orbit.innerHTML = '';
-      for (var i = 0; i < rank; i++) { var d = document.createElement('i'); d.style.setProperty('--a', (360 / rank * i) + 'deg'); orbit.appendChild(d); }
-    }
-    el.dataset.effort = rank;
+    el.dataset.effort = Math.max(0, Math.min(5, +rank || 0));
     el.classList.toggle('boost', !!(opts && opts.boost));
     return fit(el);
   }
-  // Sizes the orbit to the hexagon and its rings, and returns how far the drawing reaches from its center, in px
-  // (rings, and the effort orbit when there is one), so the caller can make room around it.
+  // How far the drawing reaches from its center, in px (the hexagon at its model's size, and room for its aura),
+  // so the caller can make room around it. The pulse is not counted: it passes and fades.
   function fit(el) {
     var look = MODEL_LOOK[+el.dataset.tier || 0] || MODEL_LOOK[0], k = parseFloat(el.style.getPropertyValue('--tv-scale')) || 1;
     var base = (el.classList.contains('tv-hex--agent') ? 36 : 48) / 48 * 22;       // the hexagon is 44 of its box's 48 units tall
-    var r = base * (look.rings ? RING_K[look.rings - 1] : 1), orbitR = r + ORBIT_GAP + DOT / 2;
-    el.style.setProperty('--tv-orbit-r', orbitR.toFixed(1) + 'px');
-    if (+el.dataset.effort) r = orbitR + DOT / 2;
-    return Math.round(r * k);
+    return Math.round(base * look.room * k);
   }
 
   // point a node's eyes at another element

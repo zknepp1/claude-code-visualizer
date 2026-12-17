@@ -192,14 +192,18 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
   // what the hexagons look like right now, measured as drawn (the model's size is a CSS scale, so not offsetWidth)
   const look = () => page(`(() => {
     const s = document.getElementById('stage'), r = e => e.getBoundingClientRect(), main = s.querySelector('.tv-hex:not(.tv-hex--agent)');
-    const rings = e => [...e.querySelectorAll('.tv-hex-ring')].filter(p => +getComputedStyle(p).opacity > 0.05);
-    const outer = e => { const on = rings(e); return r(on.length ? on[on.length - 1] : e.querySelector('.tv-hex-body')); };
+    const body = e => r(e.querySelector('.tv-hex-body'));
+    // the aura: whether it shows, how wide it is drawn, how bright it is at rest (it breathes around that), how long
+    // one breath takes, and whether its color drifts
+    const aura = e => { const a = e.querySelector('.tv-hex-aura'), cs = getComputedStyle(a), hs = getComputedStyle(e), on = +cs.opacity > 0.02;
+      return { on, width: on ? Math.round(a.offsetWidth * (parseFloat(hs.scale) || 1)) : 0, glow: on ? +hs.getPropertyValue('--tv-aura-o') : 0,
+        breath: on ? parseFloat(cs.animationDuration) : 0, drifts: cs.animationName.includes('tvAuraShift') }; };
     const name = s.querySelector('.hex-name'), chat = s.querySelector('.chat'), ag = s.querySelector('.tv-hex--agent');
-    return { name: name.textContent, width: Math.round(r(main.querySelector('.tv-hex-body')).width), rings: rings(main).length,
-      spark: +getComputedStyle(main.querySelector('.tv-hex-spark')).opacity > 0.05,
-      gapBelow: Math.round(r(name).top - outer(main).bottom), gapAbove: Math.round(outer(main).top - r(chat).bottom),
-      agent: ag && { rings: rings(ag).length, model: s.querySelector('.ag-model').textContent, width: Math.round(r(ag.querySelector('.tv-hex-body')).width),
-        gapBelow: Math.round(r(s.querySelector('.ag-label')).top - outer(ag).bottom), gapAbove: Math.round(outer(ag).top - r(name).bottom) } };
+    return { name: name.textContent, tier: +main.dataset.tier || 0, width: Math.round(body(main).width), aura: aura(main),
+      old: s.querySelectorAll('.tv-hex-ring, .tv-hex-spark, .tv-hex-orbit').length,
+      gapBelow: Math.round(r(name).top - body(main).bottom), gapAbove: Math.round(body(main).top - r(chat).bottom),
+      agent: ag && { aura: aura(ag), model: s.querySelector('.ag-model').textContent, width: Math.round(body(ag).width),
+        gapBelow: Math.round(r(s.querySelector('.ag-label')).top - body(ag).bottom), gapAbove: Math.round(body(ag).top - r(name).bottom) } };
   })()`);
   const MODELS = [
     { model: 'claude-haiku-5-5', name: 'Haiku 5.5', family: 'haiku', tier: 1 },
@@ -209,7 +213,7 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
   ];
   const modelEv = (m, ts, agent = 'main') => Object.assign({ type: 'model', agent, ts }, m);
 
-  test('a bigger model is a bigger hexagon with more rings, named under it; sub-agents get rings and a name at their own size', async () => {
+  test('a bigger model is a bigger hexagon with a wider, brighter aura, named under it; sub-agents get the aura and a name at their own size', async () => {
     const seen = [];
     for (const m of MODELS) {
       await open({ width: 300, height: 800 });
@@ -224,16 +228,22 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
       const v = await look(), s = await snap();
       await shot(`14-model-${m.tier}-${m.family}`);
       assert.equal(v.name, m.name);
-      assert.deepEqual([v.rings, v.spark], [[0, 0, 1, 2, 3][m.tier], m.tier === 4], m.name + ': rings, spark');
-      assert.ok(v.gapBelow >= 2 && v.gapBelow <= 8, `${m.name}: its name is ${v.gapBelow}px below the hexagon`);
+      assert.deepEqual([v.tier, v.aura.on, v.old], [m.tier, true, 0], m.name + ': its aura shows, and there are no rings or orbiting dots');
+      assert.ok(v.gapBelow >= 2 && v.gapBelow <= 14, `${m.name}: its name is ${v.gapBelow}px below the hexagon`);
       assert.ok(v.gapAbove >= 0, `${m.name}: the chat is ${-v.gapAbove}px into the hexagon`);
-      assert.deepEqual([v.agent.rings, v.agent.model], [v.rings, m.name], m.name + " sub-agent: rings, model line");
-      assert.ok(v.agent.gapBelow >= 0 && v.agent.gapAbove >= 0, `${m.name} sub-agent: its rings run into a label (${v.agent.gapAbove}px above, ${v.agent.gapBelow}px below)`);
+      assert.deepEqual([v.agent.aura.on, v.agent.aura.glow, v.agent.model], [true, v.aura.glow, m.name], m.name + ' sub-agent: aura, model line');
+      assert.ok(v.agent.gapBelow >= 0 && v.agent.gapAbove >= 0, `${m.name} sub-agent: it runs into a label (${v.agent.gapAbove}px above, ${v.agent.gapBelow}px below)`);
       laidOut(s); clean(s);
       seen.push(v);
     }
     const widths = seen.map(v => v.width);
     assert.deepEqual(widths, [...new Set(widths)].sort((a, b) => a - b), 'each bigger model is drawn bigger: ' + widths.join(' < '));
+    // the aura: wider and brighter with each model, breathing a little faster; only the largest drifts between colors
+    for (const [k, up] of [['width', true], ['glow', true], ['breath', false]]) {
+      const a = seen.map(v => v.aura[k]);
+      assert.deepEqual(a, [...new Set(a)].sort((x, y) => up ? x - y : y - x), `the aura's ${k} should ${up ? 'grow' : 'shrink'} with each model: ` + a.join(' '));
+    }
+    assert.deepEqual(seen.map(v => v.aura.drifts), [false, false, false, true]);
     assert.equal(new Set(seen.map(v => v.agent.width)).size, 1, 'sub-agents stay the same size');
   });
 
@@ -241,11 +251,11 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     await open();
     await post({ cmd: 'reset', mode: 'live', session: SESSION, events: [{ type: 'prompt', agent: 'main', ts: H.T0, text: 'Hi' }] });
     const plain = await look();
-    assert.deepEqual([plain.name, plain.rings, plain.spark], ['Claude', 0, false]);
+    assert.deepEqual([plain.name, plain.aura.on, plain.old], ['Claude', false, 0]);
     await live([modelEv({ model: 'some-other-model', name: 'some-other-model', family: '', tier: 0 }, H.T0 + 10)]);
     await H.sleep(800);
     const other = await look();
-    assert.deepEqual([other.name, other.rings, other.width], ['some-other-model', 0, plain.width]);
+    assert.deepEqual([other.name, other.aura.on, other.width], ['some-other-model', false, plain.width]);
     clean(await snap());
   });
 
@@ -264,7 +274,8 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     await H.sleep(700);
     const b = await look();
     await shot('15-model-switched-up');
-    assert.deepEqual([b.name, b.rings, b.spark], ['Fable 5.2', 3, true]);
+    assert.deepEqual([b.name, b.aura.drifts], ['Fable 5.2', true]);
+    assert.ok(b.aura.width > a.aura.width && b.aura.glow > a.aura.glow, `Fable's aura (${b.aura.width}px) is not wider and brighter than Opus's (${a.aura.width}px)`);
     assert.ok(b.width > a.width, `Fable (${b.width}px) is not bigger than Opus (${a.width}px)`);
     // the same model again (its reply, or another id for it) is not a switch
     await live([modelEv(Object.assign({}, fable, { model: 'claude-fable-5-2-20260101' }), H.T0 + 6000)]);
@@ -272,7 +283,8 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     await H.sleep(1000);
     const c = await look(), s = await snap();
     await shot('15-model-switched-down');
-    assert.deepEqual([c.name, c.rings, c.spark], ['Haiku 5.5', 0, false]);
+    assert.deepEqual([c.name, c.aura.drifts], ['Haiku 5.5', false]);
+    assert.ok(c.aura.on && c.aura.width < a.aura.width, `Haiku's aura (${c.aura.width}px) is not smaller than Opus's (${a.aura.width}px)`);
     assert.ok(c.width < a.width, `Haiku (${c.width}px) is not smaller than Opus (${a.width}px)`);
     assert.deepEqual(await page(`[...document.querySelectorAll('#timeline .tl-item')].filter(li => li.querySelector('b').textContent === 'Model').map(li => li.querySelector('.d').textContent.trim())`),
       ['Switched to Fable 5.2 (from Opus 5.5)', 'Switched to Haiku 5.5 (from Fable 5.2)']);
@@ -295,51 +307,57 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     assert.equal((await look()).name, 'Fable 5.2');
     await seek(4);
     const back = await look();
-    assert.deepEqual([back.name, back.rings], ['Opus 5.5', 2]);
+    assert.deepEqual([back.name, back.tier, back.aura.drifts], ['Opus 5.5', 3, false]);
     await seek(1);
     assert.equal((await look()).name, 'Claude');
     clean(await snap());
   });
 
-  // ---------- effort: dots orbiting Claude while it thinks, and the level beside its name ----------
+  // ---------- effort: Claude's pulse while it thinks, and the level beside its name ----------
   const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
   const effortEv = (level, ts, extra) => Object.assign({ type: 'effort', agent: 'main', ts, level, rank: EFFORTS.indexOf(level) + 1 }, extra || {});
-  // the orbit as drawn: its dots, whether they show, and how it sits between the chat above and the name below
-  const orbit = () => page(`(() => {
-    const s = document.getElementById('stage'), hex = s.querySelector('.tv-hex:not(.tv-hex--agent)'), o = hex.querySelector('.tv-hex-orbit');
-    const body = hex.querySelector('.tv-hex-body').getBoundingClientRect(), cy = body.top + body.height / 2;
-    const r = parseFloat(getComputedStyle(hex).getPropertyValue('--tv-orbit-r')) * (parseFloat(getComputedStyle(hex).scale) || 1) + 1.75;
-    const name = s.querySelector('.hex-name'), chat = s.querySelector('.chat').getBoundingClientRect();
-    return { dots: o.querySelectorAll('i').length, shown: +getComputedStyle(o).opacity > 0.5, boost: hex.classList.contains('boost'), name: name.textContent,
-      gapBelow: Math.round(name.getBoundingClientRect().top - (cy + r)), gapAbove: Math.round(cy - r - chat.bottom),
-      ringsInside: (() => { const on = [...hex.querySelectorAll('.tv-hex-ring')].filter(p => +getComputedStyle(p).opacity > 0.05).pop(); return !on || on.getBoundingClientRect().height / 2 < r - 2; })() };
+  // the pulse as drawn right now: whether a wave is going out, how often (ms), how far it reaches (times the
+  // hexagon's size), how bright it starts and how bold its line is
+  const pulse = () => page(`(() => {
+    const s = document.getElementById('stage'), hex = s.querySelector('.tv-hex:not(.tv-hex--agent)'), p = hex.querySelector('.tv-hex-pulse'), cs = getComputedStyle(p), hs = getComputedStyle(hex);
+    const num = (k, d) => { const v = parseFloat(hs.getPropertyValue(k)); return isNaN(v) ? d : v; };
+    return { on: cs.animationName === 'tvPulse', every: Math.round(parseFloat(cs.animationDuration) * 1000), reach: num('--tv-pulse-s', 1.45), bright: num('--tv-pulse-o', .7),
+      bold: parseFloat(cs.strokeWidth), white: cs.stroke === 'rgb(245, 241, 255)', waves: hex.querySelectorAll('.tv-hex-pulse').length,
+      effort: +hex.dataset.effort || 0, boost: hex.classList.contains('boost'), name: s.querySelector('.hex-name').textContent,
+      old: s.querySelectorAll('.tv-hex-ring, .tv-hex-spark, .tv-hex-orbit').length };
   })()`);
 
-  test('effort: one orbiting dot per level while Claude thinks, clear of its rings, name and chat; the level beside its name', LONG, async () => {
-    for (const [m, w] of [[MODELS[3], 300], [MODELS[0], 300], [MODELS[2], 900]]) for (const level of EFFORTS) {
-      await open({ width: w, height: 800 });
-      await post({ cmd: 'reset', mode: 'live', session: SESSION, events: [
-        { type: 'prompt', agent: 'main', ts: H.T0, text: 'Think about it' }, modelEv(m, H.T0), effortEv(level, H.T0 + 10),
-        { type: 'thinking', agent: 'main', ts: H.T0 + 20, mid: 'm1', text: 'Working through the cases one at a time.', durMs: 2000, tokens: 900 },
-      ] });
-      await H.sleep(500);
-      const o = await orbit(), s = await snap(), what = `${m.name} at ${level}, ${w}px`;
-      if (w === 300 && (m.tier === 4 || level === 'high')) await shot(`17-effort-${m.family}-${level}`);
-      assert.equal(o.dots, EFFORTS.indexOf(level) + 1, what + ': dots');
-      assert.equal(o.shown, true, what + ': the dots do not show while thinking');
-      assert.equal(o.name, `${m.name} · ${level}`);
-      assert.ok(o.ringsInside, what + ': the dots run over the rings');
-      assert.ok(o.gapBelow >= 0, `${what}: the dots run ${-o.gapBelow}px into the name`);
-      assert.ok(o.gapAbove >= 0, `${what}: the dots run ${-o.gapAbove}px into the chat`);
-      laidOut(s); clean(s);
+  test('effort: while Claude thinks, its pulse comes quicker, bolder, brighter and further with each level; the level beside its name', LONG, async () => {
+    for (const [m, w] of [[MODELS[3], 300], [MODELS[0], 300], [MODELS[2], 900]]) {
+      const seen = [];
+      for (const level of EFFORTS) {
+        await open({ width: w, height: 800 });
+        await post({ cmd: 'reset', mode: 'live', session: SESSION, events: [
+          { type: 'prompt', agent: 'main', ts: H.T0, text: 'Think about it' }, modelEv(m, H.T0), effortEv(level, H.T0 + 10),
+          { type: 'thinking', agent: 'main', ts: H.T0 + 20, mid: 'm1', text: 'Working through the cases one at a time.', durMs: 2000, tokens: 900 },
+        ] });
+        await H.sleep(500);
+        const o = await pulse(), s = await snap(), what = `${m.name} at ${level}, ${w}px`;
+        if (w === 300 && (m.tier === 4 || level === 'high')) await shot(`17-effort-${m.family}-${level}`);
+        // one wave at a time, never a set of rings; and nothing circling the hexagon
+        assert.deepEqual([o.on, o.effort, o.waves, o.old, o.white], [true, EFFORTS.indexOf(level) + 1, 1, 0, false], what + ': pulse');
+        assert.equal(o.name, `${m.name} · ${level}`);
+        laidOut(s); clean(s);
+        seen.push(o);
+      }
+      for (const [k, up] of [['every', false], ['reach', true], ['bright', true], ['bold', true]]) {
+        const v = seen.map(o => o[k]);
+        assert.deepEqual(v, [...new Set(v)].sort((a, b) => up ? a - b : b - a), `${m.name}, ${w}px: the pulse's "${k}" should ${up ? 'grow' : 'shrink'} with each level: ` + v.join(' '));
+      }
     }
-    // once it stops thinking, the dots go
+    // once it stops thinking, the pulse is the ordinary one again
     await live([{ type: 'text', agent: 'main', ts: H.T0 + 3000, mid: 'm1', text: 'Here is the answer.' }]);
     await H.sleep(600);
-    assert.equal((await orbit()).shown, false, 'the dots stay while Claude is writing');
+    const after = await pulse();
+    assert.deepEqual([after.on, after.every, after.reach, after.bold], [true, 1600, 1.45, 1.5], 'the effort pulse stays while Claude is writing');
   });
 
-  test('changing effort mid-session shows in the timeline; a one-turn boost burns brighter and says so; sub-agents name their level', async () => {
+  test('changing effort mid-session shows in the timeline; a one-turn boost pulses white and says so; sub-agents name their level', async () => {
     await open();
     await post({ cmd: 'reset', mode: 'live', session: SESSION, events: [
       { type: 'prompt', agent: 'main', ts: H.T0, text: 'First' }, modelEv(MODELS[2], H.T0), effortEv('high', H.T0),
@@ -350,12 +368,12 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     await live([{ type: 'prompt', agent: 'main', ts: H.T0 + 9000, text: 'ultrathink' }, effortEv('max', H.T0 + 9000, { base: 'xhigh' }),
       { type: 'thinking', agent: 'main', ts: H.T0 + 9100, mid: 'm3', text: 'Going deep.', durMs: 4000, tokens: 5200 }]);
     await H.sleep(500);
-    const boosted = await orbit();
+    const boosted = await pulse();
     await shot('18-effort-boosted-turn');
-    assert.deepEqual([boosted.dots, boosted.boost, boosted.name], [5, true, 'Opus 5.5 · max (this turn)']);
+    assert.deepEqual([boosted.effort, boosted.boost, boosted.white, boosted.name], [5, true, true, 'Opus 5.5 · max (this turn)']);
     await live([{ type: 'prompt', agent: 'main', ts: H.T0 + 20000, text: 'Normal again' }, effortEv('xhigh', H.T0 + 20000)]);
-    const back = await orbit();
-    assert.deepEqual([back.dots, back.boost, back.name], [4, false, 'Opus 5.5 · xhigh']);
+    const back = await pulse();
+    assert.deepEqual([back.effort, back.boost, back.name], [4, false, 'Opus 5.5 · xhigh']);
     assert.deepEqual(await page(`[...document.querySelectorAll('#timeline .tl-item')].filter(li => li.querySelector('b').textContent === 'Effort').map(li => li.querySelector('.d').textContent.trim())`),
       ['high → xhigh', 'max for this turn (setting: xhigh)', 'back to xhigh']);
     // a sub-agent's model line names its level
@@ -368,9 +386,8 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
   test("each thought in the timeline says how long it took and how much it really thought", async () => {
     await open();
     await post({ cmd: 'reset', mode: 'live', session: SESSION, events: backlog(demoFile) });
-    // the session ended long ago: the effort dots from its thoughts must not still be fading out
-    assert.equal((await orbit()).shown, false, 'effort dots showing on a finished session');
-    assert.equal(await page(`getComputedStyle(document.querySelector('.tv-hex-orbit')).opacity`), '0');
+    // the session ended long ago: Claude is waiting for you, and sends out no pulse
+    assert.equal((await pulse()).on, false, 'a pulse still going out on a finished session');
     const thoughts = await page(`[...document.querySelectorAll('#timeline .tl-item')].filter(li => li.querySelector('b').textContent === 'Thought').map(li => li.querySelector('.dur').textContent)`);
     assert.deepEqual(thoughts, ['1.2s · 640 tokens', '2.5s · 1.4k tokens']);
     await shot('19-thought-tokens');
@@ -389,7 +406,7 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     const v = await look();
     await shot('16-cleared');
     assert.deepEqual([s.steps.length, s.chat.length, s.cards, s.docs, s.term, s.agents, s.pill], [0, 0, 0, 0, 0, 0, '']);
-    assert.deepEqual([s.mode, s.title, v.name, v.rings], ['live', 'Add a Clear button', 'Opus 5.5', 2]);
+    assert.deepEqual([s.mode, s.title, v.name, v.tier], ['live', 'Add a Clear button', 'Opus 5.5', 3]);
     const titleWidth = await page(`Math.round(document.getElementById('title').getBoundingClientRect().width)`);
     assert.ok(titleWidth >= 60, `the header buttons leave the session title only ${titleWidth}px in a 300px panel`);
     await live([{ type: 'prompt', agent: 'main', ts: H.T0 + 60000, text: 'Fresh start' }]);
@@ -618,6 +635,8 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
       accent: cs.getPropertyValue('--tv-thinking').trim(), bg: cs.backgroundColor, backdrop: getComputedStyle($('stage')).backgroundImage !== 'none',
       hexStroke: getComputedStyle(hex.querySelector('.tv-hex-body')).stroke, hexFill: getComputedStyle(hex.querySelector('.tv-hex-body')).fill,
       faces: [...hex.querySelectorAll('.tv-acc')].filter(g => getComputedStyle(g).display !== 'none').map(g => g.getAttribute('class').replace('tv-acc tv-acc-', '')),
+      pickedInSight: (() => { const k = $('p-pick'), b = k.querySelector('[aria-checked="true"]'), kr = k.getBoundingClientRect(), br = b.getBoundingClientRect(); return br.top >= kr.top - 1 && br.bottom <= kr.bottom + 1; })(),
+      nameFits: $('p-name').getBoundingClientRect().right <= $('p-toggle').getBoundingClientRect().right && $('p-toggle').scrollWidth <= $('p-toggle').clientWidth,
       open: !document.body.classList.contains('p-collapsed'), cardHeight: $('p-card').offsetHeight, stageHeight: $('stage').clientHeight,
       inside: $('persona').getBoundingClientRect().right <= document.documentElement.clientWidth + 1 && [...$('p-card').querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= document.documentElement.clientWidth + 1),
       voice: $('p-voice').textContent, mute: $('p-mute').textContent, key: !$('p-key').hidden };
@@ -627,8 +646,8 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
   test('opens as the personality it was given: its name, the others to pick from, and its five stats on screen', async () => {
     await open({ width: 300, height: 800 });
     const p = await persona(), s = await snap();
-    assert.deepEqual([p.look, p.name, p.tag, p.open], ['sage', 'Sage', 'Wise, patient mentor', true]);
-    assert.deepEqual(p.chips.slice(0, 5), ['◈ Sage ✓', '★ Hype', '◑ Skeptic', '✸ Gremlin', '◯ Zen']);
+    assert.deepEqual([p.look, p.name, p.tag, p.open], ['sage', 'Wise old wizard', 'Weighs every line like a spell', true]);
+    assert.deepEqual(p.chips.slice(0, 5), ['◈ Wise old wizard ✓', '★ Over-caffeinated cheerleader', "◑ Grumpy old man who doesn't buy it", '✸ Sassy 16-year-old', '◯ Laid-back yoga teacher']);
     assert.deepEqual(p.chips, PS.PERSONAS.map((x, i) => x.glyph + ' ' + x.label + (i ? '' : ' ✓')));
     assert.deepEqual(p.stats, PS.persona('sage').stats);
     assert.deepEqual(p.bars, ['70%', '90%', '10%', '95%', '15%']);
@@ -640,11 +659,12 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     assert.deepEqual([p.sheet.barHeight, p.sheet.fill], [4, 70], 'the Debugging bar is not a thin track filled to 70%');
     assert.match(p.sheet.tip, /^Debugging: How hard it pounces on errors/);
     assert.deepEqual(p.faces, ['sage'], 'the hexagon wears the wrong face');
-    assert.match(p.voice, /^Speaks up about every 73s while Claude works$/);
+    assert.match(p.voice, /^Reports about every 15s while Claude works$/);
     assert.deepEqual([p.mute, p.key], ['Mute', false]);
     assert.ok(p.inside, 'the personality card runs off the side of a 300px panel');
-    // thirteen to pick from: three rows of chips in a 300px panel (one row in a wide one: see the wide-panel test)
-    assert.ok(p.cardHeight <= 110, `the card is ${p.cardHeight}px tall: the choices should fit on three rows at 300px`);
+    // thirteen to pick from, and their names are whole phrases: three rows of chips show at a time and the rest scroll
+    assert.ok(p.cardHeight <= 110, `the card is ${p.cardHeight}px tall: only three rows of choices should show at 300px`);
+    assert.ok(p.pickedInSight && p.nameFits, 'the picked one is scrolled out of sight, or its name runs out of the bar');
     assert.ok(p.stageHeight >= 330, `the card leaves the stage only ${p.stageHeight}px`);
     assert.deepEqual(s.posted, [{ cmd: 'ready' }], 'drawing the personality should not post anything');
     clean(s); laidOut(s);
@@ -690,35 +710,46 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     assert.equal((await snap()).posted.length, before);
   });
 
-  test("a remark is the personality's own bubble: named, apart from Claude's words, above its thinking dots, and in the timeline", async () => {
+  test("a report is the hexagon talking as the personality: named, over the hexagon, in place of the thought it retells and of the thinking dots, and in the timeline", async () => {
     await open({ width: 300, height: 800 });
     const skeptic = PS.persona('skeptic');
-    await post({ cmd: 'persona', id: 'skeptic', voice: { on: true, state: 'on', note: '', every: 51 } });
+    await post({ cmd: 'persona', id: 'skeptic', voice: { on: true, state: 'on', note: '', every: 10 } });
     await post({ cmd: 'reset', mode: 'live', session: SESSION, events: [{ type: 'prompt', agent: 'main', ts: H.T0, text: 'Fix the failing test' }] });
     assert.deepEqual((await snap()).chat, ['user: Fix the failing test', 'pending: ']);
-    const long = 'Seventeen files read and not one test run yet. I am sure that is fine.';       // 16 words: Skeptic's longest
+    // a thought the personality is about to retell (told) is not a bubble: the dots stay until the report comes, and the thought is in the timeline
+    await live([{ type: 'thinking', agent: 'main', ts: H.T0 + 2000, mid: 'm0', text: 'I should check how the test builds its fixture.', durMs: 1200, told: true }]);
+    let s = await snap();
+    assert.deepEqual(s.chat, ['user: Fix the failing test', 'pending: '], 'a thought that is being retold was shown as Claude wrote it');
+    assert.equal(s.steps.at(-1), 'Thought');
+    assert.match(await page(`document.querySelector('#timeline').textContent`), /I should check how the test builds its fixture\./, 'the thought as Claude wrote it is not in the timeline');
+    const long = 'I read seventeen files before touching a test, which I am sure is fine. Now panel.js has the fix and the tests are running.';       // 24 words: Skeptic's longest report
+    assert.equal(long.split(' ').length, 24);
     await live([sayEv(skeptic, long, H.T0 + 5000)]);
     await H.sleep(500);
-    let s = await snap();
-    assert.deepEqual(s.chat.map(c => c.split(':')[0]), ['user', 'say', 'pending'], "the remark replaced Claude's thinking dots, or went below them");
-    assert.equal(s.steps.at(-1), 'Skeptic');
-    assert.match(s.hex, /\bthinking\b/, 'a remark changed what Claude is doing');
+    s = await snap();
+    assert.deepEqual(s.chat.map(c => c.split(':')[0]), ['user', 'say'], 'the report did not take the place of the thinking dots');
+    assert.equal(s.steps.at(-1), PS.persona('skeptic').label);
+    assert.match(s.hex, /\bthinking\b/, 'a report changed what Claude is doing');
     const b = await page(`(() => { const m = document.querySelector('.msg.say'), t = m.querySelector('.msg-t'), u = document.querySelector('.msg.user'), c = document.querySelector('.chat-in');
       const cr = document.querySelector('.chat').getBoundingClientRect(), mr = m.getBoundingClientRect();
-      return { who: getComputedStyle(m, '::before').content, inView: mr.top >= cr.top - 1 && mr.bottom <= cr.bottom + 1, left: m.offsetLeft < 8, userRight: u.offsetLeft + u.offsetWidth > c.clientWidth - 8, whole: t.scrollHeight <= t.clientHeight + 1, text: t.textContent, title: m.title,
+      return { who: getComputedStyle(m, '::before').content, inView: mr.top >= cr.top - 1 && mr.bottom <= cr.bottom + 1, room: Math.round(cr.height), tall: Math.round(mr.height), lines: Math.round(t.clientHeight / 17), centered: Math.abs(m.offsetLeft + m.offsetWidth / 2 - c.clientWidth / 2) < 4, wide: m.offsetWidth / c.clientWidth, userRight: u.offsetLeft + u.offsetWidth > c.clientWidth - 8, whole: t.scrollHeight <= t.clientHeight + 1, text: t.textContent, title: m.title,
         border: getComputedStyle(m).borderTopColor, accent: getComputedStyle(document.body).getPropertyValue('--tv-thinking').trim() }; })()`);
-    assert.equal(b.who, '"◑ Skeptic"');
-    assert.ok(b.left && b.userRight, 'the remark is not on the left, apart from your prompt on the right');
-    assert.deepEqual([b.text, b.whole, b.title], [long, true, long], 'a remark of 16 words is cut short in a 300px panel');
-    assert.ok(b.inView, "the remark (with its name) does not fit above Claude: part of it is off the top");
-    await shot('22-remark');
+    assert.equal(b.who, JSON.stringify('◑ ' + PS.persona('skeptic').label));
+    assert.ok(b.centered && b.userRight, 'the report is not centered over the hexagon, apart from your prompt on the right');
+    assert.ok(b.wide > 0.82 && b.wide <= 0.93, 'a long report should use the wider bubble: ' + b.wide);
+    assert.deepEqual([b.text, b.whole, b.title], [long, true, long], 'a report of 24 words is cut short in a 300px panel');
+    assert.ok(b.inView, `the report (with its name) does not fit above Claude: part of it is off the top (${b.tall}px tall, ${b.lines} lines, in ${b.room}px)`);
+    await shot('22-report');
     laidOut(s); clean(s);
-    // Claude carries on: its own bubbles follow the remark, and a remark while the turn is over still shows
-    await live([{ type: 'text', agent: 'main', ts: H.T0 + 6000, mid: 'm1', text: 'Fixed it.' }, { type: 'turnEnd', agent: 'main', ts: H.T0 + 6000, mid: 'm1' },
+    // Claude thinks on: the dots come back, under the report
+    await live([{ type: 'thinking', agent: 'main', ts: H.T0 + 5200, mid: 'm0b', text: 'Now the second case.', durMs: 800, told: true }]);
+    assert.deepEqual((await snap()).chat.map(c => c.split(':')[0]), ['user', 'say', 'pending']);
+    // Claude carries on: a thought that is not retold (told is not set) is a bubble as before, its replies follow, and a report while the turn is over still shows
+    await live([{ type: 'thinking', agent: 'main', ts: H.T0 + 5500, mid: 'm1', text: 'One more look.', durMs: 300 }, { type: 'text', agent: 'main', ts: H.T0 + 6000, mid: 'm1', text: 'Fixed it.' }, { type: 'turnEnd', agent: 'main', ts: H.T0 + 6000, mid: 'm1' },
       sayEv(skeptic, 'Your move. Maybe run the tests.', H.T0 + 6000, 'done')]);
     s = await snap();
-    assert.deepEqual(s.chat.map(c => c.split(':')[0]), ['user', 'say', 'reply', 'say']);
-    assert.deepEqual(s.steps.slice(-3), ['Claude', 'Done', 'Skeptic']);
+    assert.deepEqual(s.chat.map(c => c.split(':')[0]), ['user', 'say', 'thought', 'reply', 'say']);
+    assert.deepEqual(s.steps.slice(-5), ['Thought', 'Thought', 'Claude', 'Done', PS.persona('skeptic').label]);
     assert.equal(s.pill, 'done · 6.0s');
     clean(s);
   });
@@ -747,7 +778,7 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     await H.sleep(700);
     p = await persona();
     const s = await snap();
-    assert.deepEqual([p.open, p.cardHeight, s.state.pOpen, p.name], [false, 0, false, 'Zen']);
+    assert.deepEqual([p.open, p.cardHeight, s.state.pOpen, p.name], [false, 0, false, 'Laid-back yoga teacher']);
     assert.ok(p.stageHeight > tall.stageHeight + 30, `the stage only grew from ${tall.stageHeight}px to ${p.stageHeight}px`);
     assert.equal(await page(`document.getElementById('p-toggle').getAttribute('aria-expanded')`), 'false');
     laidOut(s); clean(s);
@@ -764,7 +795,8 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
       await post({ cmd: 'reset', mode: 'live', session: SESSION, events: calls.concat([sayEv(p, p.hello, H.T0 + 5000, 'hello')]) });
       const v = await persona(), s = await snap();
       if (p.id === 'gremlin' || p.id === 'hype') await shot('25-wide-' + p.id);
-      assert.ok(v.cardHeight <= 60, `${p.id}: the card is ${v.cardHeight}px tall in a 900px panel`);
+      assert.ok(v.cardHeight <= 110, `${p.id}: the card is ${v.cardHeight}px tall in a 900px panel`);
+      assert.ok(v.pickedInSight && v.nameFits, p.id + ': the picked one is scrolled out of sight, or its name runs out of the bar');
       assert.deepEqual(v.names, ['Debugging', 'Patience', 'Chaos', 'Wisdom', 'Snark'], p.id + ': a wide panel has room for the full names');
       assert.ok(v.sheet.shown && v.sheet.level && v.sheet.width >= 124, p.id + ': stats sheet ' + JSON.stringify(v.sheet));
       assert.deepEqual(v.faces, [p.id]);

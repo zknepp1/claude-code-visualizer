@@ -217,9 +217,9 @@ test('the page opens as the current personality, and a view that says it is read
   assert.match(html, /<body data-look="sage" data-boot="/);
   const boot = JSON.parse(html.match(/data-boot="([^"]*)"/)[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&amp;/g, '&'));
   assert.deepEqual([boot.cmd, boot.id, boot.list.map(p => p.id)], ['persona', 'sage', PS.PERSONAS.map(p => p.id)]);
-  assert.deepEqual(boot.list[0], { id: 'sage', label: 'Sage', glyph: '◈', tagline: 'Wise, patient mentor', stats: PS.persona('sage').stats });
+  assert.deepEqual(boot.list[0], { id: 'sage', label: 'Wise old wizard', glyph: '◈', tagline: 'Weighs every line like a spell', stats: PS.persona('sage').stats });
   assert.deepEqual(boot.stats.map(s => s.label + ' ' + s.short), ['Debugging DBG', 'Patience PAT', 'Chaos CHA', 'Wisdom WIS', 'Snark SNK']);
-  assert.deepEqual(boot.voice, { on: true, state: 'on', note: '', every: 73 });
+  assert.deepEqual(boot.voice, { on: true, state: 'on', note: '', every: 15 });
   assert.ok(!html.includes(PS.persona('sage').voice), "the prompt text has no business in the page");
   fresh.receive({ cmd: 'ready' });
   assert.deepEqual(fresh.sent.slice(-2).map(m => m.cmd), ['persona', 'reset']);
@@ -232,9 +232,9 @@ test('picking a personality in a view saves it, tells every view, and the new on
   view.receive({ cmd: 'persona', id: 'gremlin' });
   const m = await H.waitFor(personaMsg(tab, 'gremlin'), { what: 'the other view to hear about Gremlin' });
   assert.equal(mock.state.config.personality, 'gremlin');
-  assert.equal(m.voice.every, 20);
+  assert.equal(m.voice.every, 4);
   await H.sleep(50);
-  assert.deepEqual(hellos(view, 'gremlin').map(e => [e.who, e.glyph, e.text]), [['Gremlin', '✸', PS.persona('gremlin').hello]]);
+  assert.deepEqual(hellos(view, 'gremlin').map(e => [e.who, e.glyph, e.text]), [['Sassy 16-year-old', '✸', PS.persona('gremlin').hello]]);
   // its hello is part of what a view opened later starts from
   tab.receive({ cmd: 'ready' });
   assert.ok(tab.last('reset').events.some(e => e.type === 'say' && e.persona === 'gremlin'));
@@ -263,13 +263,14 @@ test('the command palette and the Settings editor change the personality too', a
   assert.equal(view.last('persona').id, 'skeptic');
 });
 
-test('the voice remarks on the live session: its remark joins the live events, in character, without raw commands', async () => {
+test('the voice reports on the live session: its report joins the live events, in character, without raw commands, and the thought it retells is marked', async () => {
   const dir = path.join(projects, T.encodeCwd(WS)), id = 'voice-session';
   const file = (() => { fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, id + '.jsonl');
     fs.writeFileSync(f, H.jsonl([H.rec.prompt(0, 'Make the button red'), H.rec.aiTitle('Red button')])); clock += 10; fs.utimesSync(f, clock, clock); return f; })();
   await H.waitFor(resetFor(view, id), { timeout: 4000, what: 'the new session' });
   voice.asked.length = 0; voice.reply = '"Red. Bold. Untested."';
   fs.appendFileSync(file, H.jsonl([
+    H.rec.thinking(0.5, 'v0', 'The button color is set in panel.css.'),
     H.rec.tool(1, 'v1', 'e1', 'Edit', { file_path: 'C:\\work\\demo\\media\\panel.css', old_string: 'SECRET_OLD', new_string: 'SECRET_NEW' }),
     H.rec.result(1.2, 'e1', 'The file was updated.', { tur: { filePath: 'C:\\work\\demo\\media\\panel.css' } }),
     H.rec.tool(2, 'v2', 'b1', 'Bash', { command: 'npm test -- --secret-flag' }),
@@ -278,25 +279,29 @@ test('the voice remarks on the live session: its remark joins the live events, i
   ]));
   clock += 10; fs.utimesSync(file, clock, clock);
   const said = () => view.sent.filter(m => m.cmd === 'live').flatMap(m => m.events).filter(e => e.type === 'say' && e.why !== 'hello');
-  await H.waitFor(() => said().length, { what: 'a remark' });
+  await H.waitFor(() => said().length, { what: 'a report' });
   const e = said().at(-1);
-  assert.deepEqual([e.agent, e.persona, e.who, e.text], ['main', 'skeptic', 'Skeptic', 'Red. Bold. Untested.']);
+  assert.deepEqual([e.agent, e.persona, e.who, e.text], ['main', 'skeptic', "Grumpy old man who doesn't buy it", 'Red. Bold. Untested.']);
   const { system, user, model } = voice.asked.at(-1);
-  assert.equal(model, 'claude-opus-5-5');
-  assert.match(system, /^You are Skeptic,/);
+  assert.equal(model, 'claude-haiku-5-5');
+  assert.match(system, /^You are "Grumpy old man who doesn't buy it",/);
   assert.match(user, /Project folder: demo\nSession: Red button/);
-  for (const want of ['Claude edited panel.css', 'Claude ran a command to: Run the tests', 'That failed (Bash): ran into a problem', 'Claude wrote: The button is red.'])
+  for (const want of ['Claude thought: The button color is set in panel.css.', 'Claude edited panel.css', 'Claude ran a command to: Run the tests', 'That failed (Bash): ran into a problem', 'Claude wrote: The button is red.'])
     assert.ok(user.includes(want), 'the log does not say: ' + want + '\n' + user);
   assert.doesNotMatch(system + user, /SECRET|secret-flag|npm test/);
-  // it is in time order with the rest, and a view opened later gets it too
+  // the thought it retells is marked for the views, so they show the report in its place
+  const thought = evs => evs.find(x => x.type === 'thinking' && x.text === 'The button color is set in panel.css.');
+  assert.equal(thought(view.sent.filter(m => m.cmd === 'live').flatMap(m => m.events)).told, true);
+  // it is in time order with the rest, and a view opened later gets it too (and the same mark)
   const late = mock.makeHost('view');
   mock.state.providers['claudeViz.panel'].resolveWebviewView(late);
   late.receive({ cmd: 'ready' });
   const evs = late.last('reset').events;
   assert.ok(evs.some(x => x.type === 'say' && x.text === 'Red. Bold. Untested.'));
+  assert.equal(thought(evs).told, true);
   for (let i = 1; i < evs.length; i++) assert.ok(evs[i].ts >= evs[i - 1].ts, 'event ' + i + ' (' + evs[i].type + ') is out of order');
   late.close();
-  // Clear clears remarks with the rest
+  // Clear clears reports with the rest
   view.receive({ cmd: 'clear' });
   assert.ok(!view.last('reset').events.some(x => x.type === 'say'));
 });
@@ -307,11 +312,13 @@ test('Mute from a view turns the voice off for every view (the personality stays
   assert.deepEqual([mock.state.config.voice, view.last('persona').voice.state, view.last('persona').id], [false, 'off', 'skeptic']);
   voice.asked.length = 0; voice.reply = 'Should not be said.';
   const file = path.join(projects, T.encodeCwd(WS), 'voice-session.jsonl');
-  fs.appendFileSync(file, H.jsonl([H.rec.prompt(30, 'And now blue'), H.rec.text(31, 'v9', 'Blue it is.')]));
+  fs.appendFileSync(file, H.jsonl([H.rec.prompt(30, 'And now blue'), H.rec.thinking(30.5, 'v8', 'Blue, then.'), H.rec.text(31, 'v9', 'Blue it is.')]));
   clock += 10; fs.utimesSync(file, clock, clock);          // (still the newest session, so it stays the one followed)
   await H.waitFor(() => view.sent.some(m => m.cmd === 'live' && m.events.some(e => e.type === 'turnEnd' && e.mid === 'v9')), { what: 'the turn to end' });
   await H.sleep(500);
   assert.equal(voice.asked.length, 0, 'the muted voice called the API');
+  const blue = view.sent.filter(m => m.cmd === 'live').flatMap(m => m.events).find(e => e.type === 'thinking' && e.text === 'Blue, then.');
+  assert.ok(blue && !blue.told, 'with the voice muted, a thought is shown as Claude wrote it');
   view.receive({ cmd: 'voice', on: true });
   await H.waitFor(() => view.last('persona').voice.on, { what: 'the voice to come back' });
   await H.waitFor(() => voice.asked.length === 1, { what: 'the wrap-up it owed' });

@@ -10,36 +10,48 @@
   --tv-c: var(--tv-thinking); --tv-fill: var(--tv-hexfill, #2a2148); --tv-glow: 44px; --tv-px: 0px; --tv-py: 0px; }
 .tv-hex--agent { width: 36px; height: 36px; --tv-fill: var(--tv-card); }
 /* model tier (TV.setModel): size is the `scale` property, so the layout box stays 48px and transform animations
-   (wind-up, shake, flying home) still compose with it. Rank rings sit outside the hexagon: Sonnet 1, Opus 2, Fable 3
-   plus a spark running round the outer one. */
+   (wind-up, shake, flying home) still compose with it. */
 .tv-hex { scale: var(--tv-scale, 1); transition: scale .6s cubic-bezier(.34, 1.56, .64, 1); }
 .tv-hex.tv-snap, .tv-hex.tv-snap *, .tv-quiet .tv-hex, .tv-quiet .tv-hex * { transition: none !important; }
-.tv-hex-ring { fill: none; stroke: var(--tv-c); stroke-width: 1.1; opacity: 0; transition: opacity .5s ease; }
-.tv-hex[data-tier="2"] .tv-hex-ring.r1, .tv-hex[data-tier="3"] .tv-hex-ring.r1, .tv-hex[data-tier="4"] .tv-hex-ring.r1 { opacity: .6; }
-.tv-hex[data-tier="3"] .tv-hex-ring.r2, .tv-hex[data-tier="4"] .tv-hex-ring.r2 { opacity: .42; }
-.tv-hex[data-tier="4"] .tv-hex-ring.r3 { opacity: .3; }
-.tv-hex-spark { fill: none; stroke: #f5f1ff; stroke-width: 1.7; stroke-linecap: round; stroke-dasharray: 5 95; opacity: 0; transition: opacity .5s ease; }
-.tv-hex[data-tier="4"] .tv-hex-spark { opacity: .9; animation: tvSpark 4s linear infinite; }
-.tv-hex.waiting .tv-hex-ring, .tv-hex.finished .tv-hex-ring { stroke-opacity: .7; }
-@keyframes tvSpark { to { stroke-dashoffset: -100; } }
-@media (prefers-reduced-motion: reduce) { .tv-hex { transition: none; } .tv-hex[data-tier="4"] .tv-hex-spark { animation: none; } }
-/* effort (TV.setEffort): one dot per level circling the hexagon, only while it thinks. Radius: --tv-orbit-r, set to
-   clear the outermost ring. A boosted turn (its level raised above the setting) burns white. */
-.tv-hex-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; opacity: 0; transition: opacity .4s ease; pointer-events: none; }
-.tv-hex-orbit i { position: absolute; left: -1.75px; top: -1.75px; width: 3.5px; height: 3.5px; border-radius: 50%;
-  background: var(--tv-c); box-shadow: 0 0 5px var(--tv-c); transform: rotate(var(--a)) translateX(var(--tv-orbit-r, 30px)); }
-.tv-hex.thinking .tv-hex-orbit { opacity: 1; animation: tvOrbit 3.2s linear infinite; }
-.tv-hex.boost .tv-hex-orbit i { background: #f5f1ff; box-shadow: 0 0 7px #f5f1ff, 0 0 3px var(--tv-c); }
-@keyframes tvOrbit { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .tv-hex.thinking .tv-hex-orbit { animation: none; } }
+/* The model also shows as an aura: a halo behind the hexagon, brightest at its edge and fading outward, that slowly
+   breathes. A bigger model's is wider and brighter and breathes a little faster: faint for Haiku, soft for Sonnet,
+   strong for Opus, and Fable's also drifts between colors. (.tv-hex-glow, in front of it, is how much it has
+   thought this turn.) Its color is a plain background-color so that it can drift; the mask gives it its shape. */
+.tv-hex-aura { position: absolute; left: 50%; top: 50%; width: var(--tv-aura, 100%); height: var(--tv-aura, 100%); translate: -50% -50%;
+  border-radius: 50%; background-color: var(--tv-c); opacity: 0; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 var(--tv-aura-in, 40%), transparent 100%); mask-image: radial-gradient(closest-side, #000 var(--tv-aura-in, 40%), transparent 100%);
+  transition: width .6s ease, height .6s ease, opacity .6s ease; }
+.tv-hex[data-tier="1"] { --tv-aura: 135%; --tv-aura-in: 62%; --tv-aura-o: .16; --tv-aura-t: 5.2s; }
+.tv-hex[data-tier="2"] { --tv-aura: 160%; --tv-aura-in: 52%; --tv-aura-o: .26; --tv-aura-t: 4.4s; }
+.tv-hex[data-tier="3"] { --tv-aura: 185%; --tv-aura-in: 45%; --tv-aura-o: .38; --tv-aura-t: 3.7s; }
+.tv-hex[data-tier="4"] { --tv-aura: 210%; --tv-aura-in: 40%; --tv-aura-o: .5; --tv-aura-t: 3.1s; }
+.tv-hex:is([data-tier="1"], [data-tier="2"], [data-tier="3"]) .tv-hex-aura { opacity: var(--tv-aura-o); animation: tvBreathe var(--tv-aura-t) ease-in-out infinite; }
+.tv-hex[data-tier="4"] .tv-hex-aura { opacity: var(--tv-aura-o); animation: tvBreathe var(--tv-aura-t) ease-in-out infinite, tvAuraShift 9s ease-in-out infinite; }
+@keyframes tvBreathe { 0%, 100% { scale: .88; opacity: calc(var(--tv-aura-o) * .6); } 50% { scale: 1.08; opacity: calc(var(--tv-aura-o) * 1.25); } }
+@keyframes tvAuraShift { 0%, 100% { background-color: var(--tv-c); } 33% { background-color: color-mix(in srgb, var(--tv-c) 35%, #ffc24d); }
+  66% { background-color: color-mix(in srgb, var(--tv-c) 35%, #4dc3ff); } }
+@media (prefers-reduced-motion: reduce) { .tv-hex, .tv-hex-aura { transition: none; }
+  .tv-hex[data-tier] .tv-hex-aura { animation: none; } }
 .tv-hex svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .tv-hex-glow { position: absolute; left: 50%; top: 50%; width: var(--tv-glow); height: var(--tv-glow);
   transform: translate(-50%, -50%); border-radius: 50%; background: var(--tv-c); opacity: .26; filter: blur(7px);
   transition: width .3s ease-out, height .3s ease-out; pointer-events: none; }
 .tv-hex.finished .tv-hex-glow { opacity: .16; }
 .tv-hex-body { fill: var(--tv-fill); stroke: var(--tv-c); stroke-width: 1.5; }
-.tv-hex-pulse { fill: none; stroke: var(--tv-c); stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
-.tv-hex.current .tv-hex-pulse { animation: tvPulse 1.6s ease-out infinite; }
+/* the pulse: while it works, the hexagon's outline goes out from it as one wave that fades. A wave every
+   --tv-tempo (each personality has its own: see the looks below). */
+.tv-hex { --tv-pulse-d: calc(var(--tv-tempo, 1.6s) * var(--tv-ef-t, 1)); }
+.tv-hex-pulse { fill: none; stroke: var(--tv-c); stroke-width: var(--tv-pulse-w, 1.5); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.tv-hex.current .tv-hex-pulse { animation: tvPulse var(--tv-pulse-d) ease-out infinite; }
+/* effort (TV.setEffort): while it thinks, the pulse says how hard. Low is a slow, thin, faint wave that stays close;
+   each level up comes quicker, bolder and brighter and reaches further. A boosted turn (its level raised above the
+   setting) pulses white. */
+.tv-hex.thinking[data-effort="1"] { --tv-ef-t: 1.6; --tv-pulse-s: 1.2; --tv-pulse-o: .32; --tv-pulse-w: 1; }
+.tv-hex.thinking[data-effort="2"] { --tv-ef-t: 1.25; --tv-pulse-s: 1.3; --tv-pulse-o: .5; --tv-pulse-w: 1.3; }
+.tv-hex.thinking[data-effort="3"] { --tv-ef-t: 1; --tv-pulse-s: 1.42; --tv-pulse-o: .7; --tv-pulse-w: 1.7; }
+.tv-hex.thinking[data-effort="4"] { --tv-ef-t: .78; --tv-pulse-s: 1.54; --tv-pulse-o: .86; --tv-pulse-w: 2.2; }
+.tv-hex.thinking[data-effort="5"] { --tv-ef-t: .58; --tv-pulse-s: 1.66; --tv-pulse-o: 1; --tv-pulse-w: 2.8; }
+.tv-hex.thinking.boost .tv-hex-pulse { stroke: #f5f1ff; }
 .tv-hex-glyph { fill: var(--tv-c); font-size: 16px; }
 .tv-eye { transform-box: fill-box; transform-origin: center; }
 .tv-eye ellipse { fill: #f5f1ff; }
@@ -57,7 +69,7 @@
 @keyframes tvRead { 0% { transform: translate(-2.3px, 1.8px); } 80% { transform: translate(2.3px, 1.8px); } 100% { transform: translate(-2.3px, 1.8px); } }
 @keyframes tvRoam { 0%, 100% { transform: translate(-2px, 1px); } 25% { transform: translate(1.8px, -.6px); } 50% { transform: translate(2px, 2px); } 75% { transform: translate(-1.2px, 2.2px); } }
 @keyframes tvTypeBob { to { transform: translateY(1.5px); } }
-@keyframes tvPulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.45); opacity: 0; } }
+@keyframes tvPulse { 0% { transform: scale(1); opacity: var(--tv-pulse-o, .7); } 100% { transform: scale(var(--tv-pulse-s, 1.45)); opacity: 0; } }
 @keyframes tvBlink { 0%, 91%, 97%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } }
 
 /* ---------- tool card ---------- */
@@ -250,7 +262,6 @@ body[data-look="pope"] .tv-acc-pope { display: inline; }
 .tv-acc .a { fill: var(--tv-c); }
 .tv-acc .c { fill: var(--tv-c); opacity: .45; }
 .tv-acc .lid { fill: var(--tv-fill); }
-.tv-acc .halo { stroke: var(--tv-c); opacity: .55; }
 .tv-acc-sage .s { stroke: #e5c07b; stroke-width: 1; }
 /* what the newer faces are made of: hats and the ghost's sheet take the hexagon's own fill and outline */
 .tv-acc .hat { fill: var(--tv-fill); stroke: var(--tv-c); stroke-width: 1.1; stroke-linejoin: round; }
@@ -263,33 +274,44 @@ body[data-look="pope"] .tv-acc-pope { display: inline; }
 .tv-acc .gold.thin { stroke-width: .7; }
 .tv-acc .tash { fill: #f5f1ff; }
 .tv-acc .mitre { fill: #f7f2e6; stroke: #f3d67a; stroke-width: 1; stroke-linejoin: round; }
+/* the wizard's beard and star, the old man's eyebrows, the teenager's headphones and gum, grandma's cookie, mom's hair */
+.tv-acc .s.thin { stroke-width: .7; opacity: .7; }
+.tv-acc .beard { fill: #dcd6e4; }
+.tv-acc .au { fill: #f3d67a; }
+.tv-acc .brow { fill: none; stroke: #f5f1ff; stroke-width: 2.8; stroke-linecap: round; }
+.tv-acc .band { fill: none; stroke: var(--tv-c); stroke-width: 2.4; stroke-linecap: round; }
+.tv-acc .gum { transform-box: fill-box; transform-origin: 28% 22%; animation: tvGum 5.2s ease-in-out infinite; }
+.tv-acc .gum circle { fill: #ff8fc7; }
+.tv-acc .cookie { fill: #d9a25f; stroke: #a8743a; stroke-width: .7; }
+.tv-acc .bob { fill: #a5633f; }
+.tv-acc .pom { transform-box: fill-box; transform-origin: center; animation: tvPom .5s ease-in-out infinite; }
+.tv-acc .pom.b { animation-delay: .25s; }
 .tv-acc .lamp { animation: tvLamp 1.4s steps(1) infinite; }
 .tv-acc .drop { fill: #8fd0ff; transform-box: fill-box; animation: tvDrop 2.6s ease-in infinite; }
 @keyframes tvLamp { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 @keyframes tvDrop { 0% { transform: translateY(-2px); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateY(9px); opacity: 1; } 100% { transform: translateY(13px); opacity: 0; } }
 .tv-acc .star { fill: #ffe9a8; transform-box: fill-box; transform-origin: center; animation: tvTwinkle 1.8s ease-in-out infinite; }
 .tv-acc .star.b { animation-delay: .9s; }
-.tv-acc-gremlin { transform-box: fill-box; transform-origin: center bottom; animation: tvTwitch 4.6s ease-in-out infinite; }
 @keyframes tvTwinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.45); opacity: .4; } }
-@keyframes tvTwitch { 0%, 88%, 100% { transform: none; } 91% { transform: rotate(-5deg); } 94% { transform: rotate(4deg); } }
-/* eyes: Hype's are wide, Gremlin's are two sizes, Zen's are half closed, Worrier's pupils are small,
-   Ghost's are dark hollows with a pale dot that still looks where Claude looks */
+/* the gum is blown up slowly, pops, and is gone for a moment; the pom-poms shake */
+@keyframes tvGum { 0% { transform: scale(.3); opacity: 1; } 72% { transform: scale(1); opacity: 1; } 76% { transform: scale(1.2); opacity: 0; } 100% { transform: scale(.3); opacity: 0; } }
+@keyframes tvPom { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+/* eyes: the cheerleader's are wide, the yoga teacher's are half closed, the anxious mom's pupils are small,
+   the ghost's are dark hollows with a pale dot that still looks where Claude looks */
 body[data-look="hype"] .tv-hex:not(.tv-hex--agent) .tv-eye circle { r: 3px; }
-body[data-look="gremlin"] .tv-hex:not(.tv-hex--agent) .tv-eye.l { scale: 1.18; }
-body[data-look="gremlin"] .tv-hex:not(.tv-hex--agent) .tv-eye.r { scale: .8; }
 body[data-look="zen"] .tv-hex:not(.tv-hex--agent) .tv-eye { scale: 1 .56; }
 body[data-look="worrier"] .tv-hex:not(.tv-hex--agent) .tv-eye circle { r: 1.8px; }
 body[data-look="ghost"] .tv-hex:not(.tv-hex--agent) .tv-eye ellipse { fill: #0b0d12; }
 body[data-look="ghost"] .tv-hex:not(.tv-hex--agent) .tv-eye circle { fill: var(--tv-c); r: 1.5px; }
-/* tempo: how fast the hexagon pulses while it works, and how often it blinks */
-body[data-look="hype"] .tv-hex.current .tv-hex-pulse { animation-duration: 1.1s; }
-body[data-look="gremlin"] .tv-hex.current .tv-hex-pulse { animation-duration: .85s; }
-body[data-look="zen"] .tv-hex.current .tv-hex-pulse { animation-duration: 3.4s; }
-body[data-look="captain"] .tv-hex.current .tv-hex-pulse { animation-duration: 1.3s; }
-body[data-look="worrier"] .tv-hex.current .tv-hex-pulse { animation-duration: 1s; }
-body[data-look="nana"] .tv-hex.current .tv-hex-pulse { animation-duration: 2.2s; }
-body[data-look="ghost"] .tv-hex.current .tv-hex-pulse { animation-duration: 2.6s; }
-body[data-look="pope"] .tv-hex.current .tv-hex-pulse { animation-duration: 2.8s; }
+/* tempo: how often the hexagon sends out a pulse while it works (effort changes it while it thinks), and how often it blinks */
+body[data-look="hype"] .tv-hex { --tv-tempo: 1.1s; }
+body[data-look="gremlin"] .tv-hex { --tv-tempo: .85s; }
+body[data-look="zen"] .tv-hex { --tv-tempo: 3.4s; }
+body[data-look="captain"] .tv-hex { --tv-tempo: 1.3s; }
+body[data-look="worrier"] .tv-hex { --tv-tempo: 1s; }
+body[data-look="nana"] .tv-hex { --tv-tempo: 2.2s; }
+body[data-look="ghost"] .tv-hex { --tv-tempo: 2.6s; }
+body[data-look="pope"] .tv-hex { --tv-tempo: 2.8s; }
 body[data-look="worrier"] .tv-hex.active .tv-eye, body[data-look="worrier"] .tv-hex.waiting .tv-eye { animation-duration: 2.4s; }
 body[data-look="zen"] .tv-hex.active .tv-eye, body[data-look="zen"] .tv-hex.waiting .tv-eye { animation-duration: 9s; }
-@media (prefers-reduced-motion: reduce) { .tv-acc .star, .tv-acc-gremlin, .tv-acc .lamp, .tv-acc .drop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tv-acc .star, .tv-acc .gum, .tv-acc .pom, .tv-acc .lamp, .tv-acc .drop { animation: none; } }

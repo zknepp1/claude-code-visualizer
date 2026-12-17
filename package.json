@@ -105,27 +105,42 @@
             "pope"
           ],
           "default": "sage",
-          "enumDescriptions": [
-            "Sage: wise, patient mentor.",
-            "Hype: cheerleader for every small win.",
-            "Skeptic: dry, unimpressed reviewer.",
-            "Gremlin: chaotic and easily excited.",
-            "Zen: calm, and says very little.",
-            "Detective: treats every bug as a case.",
-            "Captain: pirate captain of this ship.",
-            "Robot: literal, exact, reports the numbers.",
-            "Nana: doting grandmother, proud of it all.",
-            "Worrier: sure that everything will break.",
-            "Ghost: haunts the old code, wistfully.",
-            "Villain: it is all part of the master plan.",
-            "Pope: blesses the work, forgives the bugs."
+          "enumItemLabels": [
+            "Wise old wizard",
+            "Over-caffeinated cheerleader",
+            "Grumpy old man who doesn't buy it",
+            "Sassy 16-year-old",
+            "Laid-back yoga teacher",
+            "Hard-boiled 1940s private eye",
+            "Gruff pirate captain",
+            "Monotone, literal-minded android",
+            "Sweet grandma who keeps feeding you",
+            "Overprotective, anxious mom",
+            "Dramatic Victorian ghost",
+            "Monologuing evil mastermind",
+            "Solemn holy man who blesses everything"
           ],
-          "description": "The visualizer's personality. It sets the colors, the hexagon's face, the five stats, and how (and how often) it talks about what Claude is doing."
+          "enumDescriptions": [
+            "Wise old wizard: weighs every line like a spell.",
+            "Over-caffeinated cheerleader: scores your code a ten, loudly.",
+            "Grumpy old man who doesn't buy it: will believe it when the tests pass.",
+            "Sassy 16-year-old: rolls their eyes at your code.",
+            "Laid-back yoga teacher: feels how your code flows.",
+            "Hard-boiled 1940s private eye: treats your code as a suspect.",
+            "Gruff pirate captain: checks your code for leaks.",
+            "Monotone, literal-minded android: measures your code, to the decimal.",
+            "Sweet grandma who keeps feeding you: loves your code, wants more tests.",
+            "Overprotective, anxious mom: frets over every edge case.",
+            "Dramatic Victorian ghost: swoons over your tangled code.",
+            "Monologuing evil mastermind: is your code worthy of the plan?",
+            "Solemn holy man who blesses everything: forgives your code its bugs."
+          ],
+          "description": "The visualizer's personality. It sets the colors, the hexagon's face, the five stats, and how (and how often) the hexagon reports what Claude is thinking and doing."
         },
         "claudeViz.voice": {
           "type": "boolean",
           "default": true,
-          "description": "Let the personality make remarks about the live session. Each remark is written by Claude through the Claude API: it uses your API key or sign-in, costs a little, and sends a short plain-English summary of recent activity (never raw commands or their output). Turn it off to keep the look without the remarks."
+          "description": "Let the hexagon report what Claude is thinking and doing in the live session, in the personality's character. Its reports take the place of Claude's thoughts in the chat (the thoughts stay in the timeline). Each report is written by Claude through the Claude API: it uses your API key or sign-in, costs a little, and sends a plain-English summary of recent activity, with excerpts of Claude's thoughts (never raw commands or their output). Turn it off to keep the look and see the thoughts as Claude wrote them."
         },
         "claudeViz.voiceModel": {
           "type": "string",
@@ -135,8 +150,8 @@
             "claude-haiku-5-5",
             "claude-fable-5-2"
           ],
-          "default": "claude-opus-5-5",
-          "description": "The Claude model that writes the remarks. Haiku costs far less per remark than Opus."
+          "default": "claude-haiku-5-5",
+          "description": "The Claude model that writes the reports. A report goes out every few seconds while Claude works, so the default is Haiku: quick, and about 40 times cheaper per report than Opus."
         }
       }
     }

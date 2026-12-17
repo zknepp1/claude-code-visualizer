@@ -27,20 +27,22 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .controls[hidden] { display: none; }
 @keyframes liveDot { 50% { opacity: .3; } }
 
-/* personality: a bar that names it; opened, the ones to pick from (they wrap onto rows) and how the voice is doing.
+/* personality: a bar that names it; opened, the ones to pick from and how the voice is doing. The names are whole
+   phrases, so the bar gives the name the room first (the tagline gets what is left), and the choices wrap onto rows:
+   three show at a time and the rest scroll, which keeps the card the same height at any width.
    (Its stats are on the stage, beside the hexagon: .hex-stats) */
 .persona { flex: none; border-bottom: 1px solid var(--tv-line); background: var(--tv-surface); }
 .p-toggle { display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; background: none; border: 0; border-radius: 0;
   padding: 5px 10px; text-align: left; font: 11px/16px system-ui, sans-serif; color: var(--tv-muted); }
 .p-toggle:hover { color: var(--tv-ink); }
 .p-glyph { flex: none; width: 14px; text-align: center; font-size: 13px; color: var(--tv-thinking); }
-.p-toggle b { flex: none; font: 700 10px/16px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--tv-thinking); }
-.p-tag { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-toggle b { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 10px/16px ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--tv-thinking); }
+.p-tag { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p-toggle .chev { flex: none; display: inline-block; width: 10px; transition: transform .15s ease; }
 .p-collapsed .p-toggle .chev { transform: rotate(-90deg); }
 .p-collapsed .p-card { display: none; }
 .p-card { display: flex; flex-direction: column; gap: 6px; padding: 1px 10px 7px; }
-.p-pick { display: flex; flex-wrap: wrap; gap: 3px; }
+.p-pick { position: relative; display: flex; flex-wrap: wrap; gap: 3px; max-height: 72px; overflow-y: auto; scrollbar-width: thin; }
 .p-chip { padding: 2px 6px; border-radius: 11px; font: 600 10px/16px system-ui, sans-serif; color: var(--tv-muted); white-space: nowrap; }
 .p-chip[aria-checked="true"] { color: var(--tv-bg); background: var(--tv-thinking); border-color: var(--tv-thinking); }
 .p-voice { display: flex; align-items: center; gap: 6px; font-size: 10.5px; line-height: 14px; color: var(--tv-muted); }
@@ -58,7 +60,8 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
   background: var(--tv-stage, none); }          /* the backdrop of the personality's look (tv-kit.css) */
 .stage .abs { position: absolute; }
 /* chat stream above Claude: newest message at the bottom; older ones float up and fade out at the top.
-   You on the right (green), Claude's thoughts (purple, italic) and replies (white) rising from the hexagon. */
+   You on the right (green), Claude's thoughts (purple, italic) and replies (white) rising from the hexagon.
+   With a voice, the personality's reports stand in for the thoughts. */
 .chat { overflow: hidden; }
 .chat.full { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px); mask-image: linear-gradient(to bottom, transparent 0, #000 36px); }
 .chat-in { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 7px; padding: 2px 2px 0; }
@@ -76,12 +79,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .msg.pending .dots i:nth-child(2) { animation-delay: .15s; }
 .msg.pending .dots i:nth-child(3) { animation-delay: .3s; }
 .msg.old { opacity: .45; }
-/* a remark by the personality: on the left, in its color, under its name. Not Claude's words, so it never looks like them. */
-.msg.say { align-self: flex-start; border: 1.5px solid var(--tv-thinking); border-bottom-left-radius: 6px; color: var(--tv-ink);
+/* the personality's report: the hexagon talking, so it sits over the hexagon like a thought, but in the personality's
+   color and under its name, and a little wider (it tells more than one thought) */
+.msg.say { align-self: center; max-width: 92%; border: 1.5px solid var(--tv-thinking); color: var(--tv-ink);
   background: color-mix(in srgb, var(--tv-thinking) 9%, var(--tv-surface)); }
-.msg.say::before { content: attr(data-who); display: block; margin-bottom: 1px; font: 700 9px/12px ui-monospace, Menlo, Consolas, monospace;
+.msg.say::before { content: attr(data-who); display: block; margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 9px/12px ui-monospace, Menlo, Consolas, monospace;
   text-transform: uppercase; letter-spacing: .06em; color: var(--tv-thinking); }
-.msg.say .msg-t { -webkit-line-clamp: 5; }
+.msg.say .msg-t { -webkit-line-clamp: 6; }
 /* each personality's bubbles have a manner of their own */
 body[data-look="hype"] .msg.say { font-weight: 600; }
 body[data-look="skeptic"] .msg { border-radius: 8px; }

@@ -2,8 +2,8 @@
 // Follows the newest Claude Code session for this workspace and streams its events to every
 // open visualizer webview (sidebar view and/or editor tab). Replays are read in full and handed
 // to the webview that asked, which plays them back itself.
-// It also holds the visualizer's personality (src/personas.js) and its voice (src/voice.js): remarks about the live
-// session, written by Claude, that join the live events as `say` events.
+// It also holds the visualizer's personality (src/personas.js) and its voice (src/voice.js): the hexagon's reports of
+// what Claude is thinking and doing, written by Claude in the personality's character, which join the live events as `say` events.
 'use strict';
 const vscode = require('vscode');
 const path = require('path');
@@ -25,8 +25,8 @@ class Hub {
     this.liveFile = null;
     this.liveEvents = [];       // everything seen in the live session so far (for late-opening views)
     this.pinned = null;         // a session the user chose to follow instead of "newest"
-    // The voice. Its remarks join the live events, so a view opened later, Clear and the timeline treat them like
-    // any other step. It only speaks while some view is on screen (each remark is a paid API call).
+    // The voice. Its reports join the live events, so a view opened later, Clear and the timeline treat them like
+    // any other step. It only speaks while some view is on screen (each report is a paid API call).
     this.voice = new Voice({
       ask: C.makeAsk(() => (this.ctx.secrets ? this.ctx.secrets.get(KEY) : '')),
       emit: ev => { this.liveEvents.push(ev); this.broadcast({ cmd: 'live', events: [ev] }); },
@@ -107,7 +107,8 @@ class Hub {
     this.liveFile = file;
     this.liveEvents = [];
     this.voice.reset();
-    this.watch = file ? new T.SessionWatch(file, evs => { this.liveEvents.push(...evs); this.broadcast({ cmd: 'live', events: evs }); this.voice.feed(evs); }) : null;
+    this.watch = file ? new T.SessionWatch(file, evs => { this.voice.mark(evs); this.liveEvents.push(...evs); this.broadcast({ cmd: 'live', events: evs }); this.voice.feed(evs); }) : null;
+    // (voice.mark: a thought the personality is about to retell is flagged, so views show its report in the thought's place)
     // read the backlog silently, then tell every view to start over from it (the voice takes it as background)
     if (this.watch) { const send = this.watch.emit; this.watch.emit = evs => { this.liveEvents.push(...evs); this.voice.feed(evs, true); }; this.watch.poll(); this.watch.emit = send; }
     this.broadcast(this.resetMsg());
@@ -205,7 +206,7 @@ class Hub {
   <button class="p-toggle" id="p-toggle" aria-expanded="true" aria-controls="p-card" title="The visualizer's personality: how it looks and how it talks to you"><span class="p-glyph" id="p-glyph" aria-hidden="true"></span><b id="p-name"></b><span class="p-tag" id="p-tag"></span><span class="chev" aria-hidden="true">▾</span></button>
   <div class="p-card" id="p-card">
     <div class="p-pick" id="p-pick" role="radiogroup" aria-label="Personality"></div>
-    <div class="p-voice"><span class="p-vtext" id="p-voice"></span><button id="p-key" hidden title="Store an Anthropic API key for the voice">Add key…</button><button id="p-mute" aria-pressed="false" title="Stop or start the spoken remarks. The look stays.">Mute</button></div>
+    <div class="p-voice"><span class="p-vtext" id="p-voice"></span><button id="p-key" hidden title="Store an Anthropic API key for the voice">Add key…</button><button id="p-mute" aria-pressed="false" title="Stop or start the personality's reports. The look stays, and Claude's thoughts show as written.">Mute</button></div>
   </div>
 </section>
 <main class="stage" id="stage"></main>
