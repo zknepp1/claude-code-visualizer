@@ -189,7 +189,7 @@ test('each personality is told to be itself', () => {
     const s = systemPrompt(p);
     assert.ok(s.startsWith(`You are ${p.label},`) && s.includes(p.voice) && s.includes(`at most ${p.words} words`), p.id);
   }
-  assert.equal(new Set(PS.PERSONAS.map(systemPrompt)).size, 5);
+  assert.equal(new Set(PS.PERSONAS.map(systemPrompt)).size, PS.PERSONAS.length);
 });
 
 test("Claude's reply is tidied into one plain line; PASS and an empty reply say nothing", async () => {

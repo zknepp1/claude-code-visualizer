@@ -27,7 +27,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .controls[hidden] { display: none; }
 @keyframes liveDot { 50% { opacity: .3; } }
 
-/* personality: a bar that names it; opened, the five to pick from and how the voice is doing.
+/* personality: a bar that names it; opened, the ones to pick from (they wrap onto rows) and how the voice is doing.
    (Its stats are on the stage, beside the hexagon: .hex-stats) */
 .persona { flex: none; border-bottom: 1px solid var(--tv-line); background: var(--tv-surface); }
 .p-toggle { display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; background: none; border: 0; border-radius: 0;
@@ -87,6 +87,14 @@ body[data-look="hype"] .msg.say { font-weight: 600; }
 body[data-look="skeptic"] .msg { border-radius: 8px; }
 body[data-look="gremlin"] .msg.say { rotate: -1.2deg; }
 body[data-look="zen"] .msg.say { border-width: 1px; letter-spacing: .02em; }
+body[data-look="detective"] .msg.say { font-family: "Courier New", Courier, monospace; }
+body[data-look="captain"] .msg.say { rotate: 1deg; }
+body[data-look="robot"] .msg.say { border-radius: 3px; letter-spacing: .03em; }
+body[data-look="nana"] .msg.say { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+body[data-look="worrier"] .msg.say { border-style: dashed; }
+body[data-look="ghost"] .msg.say { border-style: dotted; opacity: .9; }
+body[data-look="villain"] .msg.say { font-weight: 700; font-variant: small-caps; }
+body[data-look="pope"] .msg.say { font-family: Georgia, "Times New Roman", serif; letter-spacing: .01em; }
 @keyframes chatDot { 0%, 80%, 100% { opacity: .25; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
 /* thought tail: small circles from Claude up into the chat; they pulse in sequence (bottom to top) while thinking */
 .tail-dot { box-sizing: border-box; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--tv-thinking) 50%, transparent); background: var(--tv-surface);

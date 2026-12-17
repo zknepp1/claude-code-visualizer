@@ -52,7 +52,7 @@ class Hub {
     this.broadcast(this.personaMsg());
     if (changed) this.voice.greet();
   }
-  // what a view needs to draw the personality: who it is, the five to choose from, and how the voice is doing
+  // what a view needs to draw the personality: who it is, the ones to choose from, and how the voice is doing
   personaMsg() {
     const pub = p => ({ id: p.id, label: p.label, glyph: p.glyph, tagline: p.tagline, stats: p.stats });
     return { cmd: 'persona', id: this.voice.persona.id, list: PS.PERSONAS.map(pub), stats: PS.STATS, voice: this.voice.status() };

@@ -240,7 +240,7 @@ test('picking a personality in a view saves it, tells every view, and the new on
   assert.ok(tab.last('reset').events.some(e => e.type === 'say' && e.persona === 'gremlin'));
   assert.match(tab.webview.html, /<body data-look="sage"/);            // (this tab's page was built before the change)
   // a personality nobody has heard of changes nothing
-  view.receive({ cmd: 'persona', id: 'villain' });
+  view.receive({ cmd: 'persona', id: 'nobody' });
   await H.sleep(50);
   assert.equal(mock.state.config.personality, 'gremlin');
   tab.close();

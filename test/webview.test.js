@@ -624,11 +624,12 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
   })()`);
   const sayEv = (p, text, ts, why = 'working') => ({ type: 'say', agent: 'main', ts, text, why, persona: p.id, who: p.label, glyph: p.glyph });
 
-  test('opens as the personality it was given: its name, the five to pick from, and its five stats on screen', async () => {
+  test('opens as the personality it was given: its name, the others to pick from, and its five stats on screen', async () => {
     await open({ width: 300, height: 800 });
     const p = await persona(), s = await snap();
     assert.deepEqual([p.look, p.name, p.tag, p.open], ['sage', 'Sage', 'Wise, patient mentor', true]);
-    assert.deepEqual(p.chips, ['◈ Sage ✓', '★ Hype', '◑ Skeptic', '✸ Gremlin', '◯ Zen']);
+    assert.deepEqual(p.chips.slice(0, 5), ['◈ Sage ✓', '★ Hype', '◑ Skeptic', '✸ Gremlin', '◯ Zen']);
+    assert.deepEqual(p.chips, PS.PERSONAS.map((x, i) => x.glyph + ' ' + x.label + (i ? '' : ' ✓')));
     assert.deepEqual(p.stats, PS.persona('sage').stats);
     assert.deepEqual(p.bars, ['70%', '90%', '10%', '95%', '15%']);
     // the stats are a sheet beside the hexagon: level with it, to its left, short names in a narrow panel
@@ -642,8 +643,9 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
     assert.match(p.voice, /^Speaks up about every 73s while Claude works$/);
     assert.deepEqual([p.mute, p.key], ['Mute', false]);
     assert.ok(p.inside, 'the personality card runs off the side of a 300px panel');
-    assert.ok(p.cardHeight <= 60, `the card is ${p.cardHeight}px tall: the five should fit on one row at 300px`);
-    assert.ok(p.stageHeight >= 380, `the card leaves the stage only ${p.stageHeight}px`);
+    // thirteen to pick from: three rows of chips in a 300px panel (one row in a wide one: see the wide-panel test)
+    assert.ok(p.cardHeight <= 110, `the card is ${p.cardHeight}px tall: the choices should fit on three rows at 300px`);
+    assert.ok(p.stageHeight >= 330, `the card leaves the stage only ${p.stageHeight}px`);
     assert.deepEqual(s.posted, [{ cmd: 'ready' }], 'drawing the personality should not post anything');
     clean(s); laidOut(s);
   });
@@ -681,7 +683,7 @@ describe('the webview', { skip: !exe && 'no Edge or Chrome found (set CLAUDE_VIZ
       laidOut(s); clean(s);
       seen.push(v);
     }
-    for (const k of ['accent', 'bg', 'hexStroke', 'hexFill']) assert.equal(new Set(seen.map(v => v[k])).size, 5, 'two personalities share the same ' + k + ': ' + seen.map(v => v[k]).join(' | '));
+    for (const k of ['accent', 'bg', 'hexStroke', 'hexFill']) assert.equal(new Set(seen.map(v => v[k])).size, PS.PERSONAS.length, 'two personalities share the same ' + k + ': ' + seen.map(v => v[k]).join(' | '));
     // picking the one that is already on says nothing
     const before = (await snap()).posted.length;
     await click('.p-chip[aria-checked="true"]');

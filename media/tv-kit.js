@@ -85,7 +85,38 @@
     // horns and a zigzag grin (its eyes are two sizes: tv-kit.css)
     gremlin: '<path class="a" d="M-15,-13.5L-19.5,-24L-8.5,-17.5zM15,-13.5L19.5,-24L8.5,-17.5z"/><path class="s" d="M-7,8L-4.7,11L-2.3,8L0,11L2.3,8L4.7,11L7,8"/>',
     // a small smile, a dot on the brow and a faint halo (its eyes are half closed: tv-kit.css)
-    zen: '<path class="s" d="M-4,9q4,2.6 8,0"/><circle class="a" cx="0" cy="-11.5" r="1.5"/><path class="s halo" d="M-9,-25.5q9,-4 18,0"/>'
+    zen: '<path class="s" d="M-4,9q4,2.6 8,0"/><circle class="a" cx="0" cy="-11.5" r="1.5"/><path class="s halo" d="M-9,-25.5q9,-4 18,0"/>',
+    // a fedora pulled low over the eyes (crown, band, brim) and a wry mouth
+    detective: '<path class="hat" d="M-11.5,-12C-11.5,-22 -9,-26.5 -4.5,-26.5Q0,-24.5 4.5,-26.5C9,-26.5 11.5,-22 11.5,-12z"/>' +
+      '<path class="a" d="M-11.5,-16.4Q0,-19 11.5,-16.4L11.5,-13Q0,-15.6 -11.5,-13z"/>' +
+      '<path class="hat" d="M-22,-9.5Q0,-17 22,-9.5Q0,-6.5 -22,-9.5z"/><path class="s" d="M-4,9.8q3.4,1.5 7.4,-.9"/>',
+    // a bandana knotted at the side, a patch over one eye on a strap, and a crooked grin
+    captain: '<path class="a" d="M-18.6,-11.2L-14.72,-13.5L-4.33,-19.5Q0,-22 4.33,-19.5L14.72,-13.5L18.6,-11.2Q0,-8.2 -18.6,-11.2zM18,-12l6,-3.2l-1.4,4.4zM18,-11.4l5.2,3l-4.4,1.4z"/>' +
+      '<circle class="dk" cx="-8" cy="-14.6" r="1"/><circle class="dk" cx="0" cy="-16.6" r="1"/><circle class="dk" cx="8" cy="-14.6" r="1"/>' +
+      '<path class="s" d="M-15.5,-9.6L2.4,-5.4M12.6,-4.6L18.4,-2.6"/><path class="patch" d="M2.2,-6h10.6v5.2q0,5 -5.3,5q-5.3,0 -5.3,-5z"/>' +
+      '<path class="s" d="M-5.5,9q4.5,3.4 10,-.8"/>',
+    // an antenna with a light that blinks, a visor round the eyes, bolts, and a speaker grille for a mouth
+    robot: '<path class="s" d="M0,-21.6v-6"/><circle class="a lamp" cx="0" cy="-29.6" r="2.1"/>' +
+      '<rect class="s vis" x="-14.6" y="-8.6" width="29.2" height="15.2" rx="2.6"/><circle class="a" cx="-16.9" cy="-1" r="1.2"/><circle class="a" cx="16.9" cy="-1" r="1.2"/>' +
+      '<path class="s" d="M-6,9.2h12v4h-12zM-3,9.2v4M0,9.2v4M3,9.2v4"/>',
+    // grey hair in a bun with two knitting needles through it, round gold glasses, a smile and rosy cheeks
+    nana: '<path class="s" d="M-6.6,-30.4L5.4,-19.6M6.6,-30.4L-5.4,-19.6"/><circle class="hair" cx="0" cy="-24" r="5.2"/>' +
+      '<path class="hair" d="M-17.4,-11.9L-14.72,-13.5L-4.33,-19.5Q0,-22 4.33,-19.5L14.72,-13.5L17.4,-11.9Q8,-15.6 0,-15.8Q-8,-15.6 -17.4,-11.9z"/>' +
+      '<circle class="gold" cx="-7.5" cy="-1" r="6.8"/><circle class="gold" cx="7.5" cy="-1" r="6.8"/><path class="gold" d="M-.9,-2.4q.9,-1 1.8,0"/>' +
+      '<path class="s" d="M-4,9.4q4,3 8,0"/><circle class="c" cx="-14" cy="7" r="1.8"/><circle class="c" cx="14" cy="7" r="1.8"/>',
+    // eyebrows tilted up in the middle, a wobbly mouth, and a drop of sweat that keeps falling (its pupils are small: tv-kit.css)
+    worrier: '<path class="s" d="M-12.8,-8L-3.4,-11.6M3.4,-11.6L12.8,-8M-6,10.4q1.5,-2.2 3,0t3,0t3,0t3,0"/>' +
+      '<path class="drop" d="M17.2,-19q2.5,3.6 2.5,5.1a2.5,2.5 0 0 1 -5,0q0,-1.5 2.5,-5.1z"/>',
+    // a sheet: straight sides down to a scalloped hem, and a round mouth (its eyes are hollow: tv-kit.css)
+    ghost: '<path class="sheet" d="M-19.05,5V20.6q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0q3.175,5 6.35,0V5"/>' +
+      '<ellipse class="dk" cx="0" cy="11.6" rx="2.6" ry="3.3"/>',
+    // scowling eyebrows, a monocle on a chain, a mustache curled up at the ends over a smirk, and a high collar
+    villain: '<path class="a" d="M-18.6,10.6L-24,-1.5L-13.6,13.6zM18.6,10.6L24,-1.5L13.6,13.6z"/>' +
+      '<path class="s" d="M-13.4,-12.4L-3.2,-8.8M3.2,-8.8L13.4,-12.4"/><circle class="gold" cx="7.5" cy="-1" r="7"/><path class="gold thin" d="M13.6,2.6q3.6,5.6 1.8,11.4"/>' +
+      '<path class="tash" d="M0,7C-3,11 -9,10.5 -11.5,4.5C-9,7.6 -4.5,6.6 0,5.8C4.5,6.6 9,7.6 11.5,4.5C9,10.5 3,11 0,7z"/><path class="s" d="M-2.6,13.2q2.6,1.5 5.6,-.5"/>',
+    // a tall white mitre with a gold band and stripe, and a gentle smile
+    pope: '<path class="mitre" d="M-9.4,-15.4V-21.5Q-9.4,-26 0,-31.5Q9.4,-26 9.4,-21.5V-15.4Q0,-18 -9.4,-15.4z"/>' +
+      '<path class="gold" d="M-9.4,-18.6Q0,-21.2 9.4,-18.6M0,-30.6V-20"/><path class="s" d="M-4.5,9.2q4.5,3 9,0"/>'
   };
   function faces() { return Object.keys(LOOKS).map(function (k) { return '<g class="tv-acc tv-acc-' + k + '">' + LOOKS[k] + '</g>'; }).join(''); }
   // turn a look on (id: a key of LOOKS; anything else: the first one)

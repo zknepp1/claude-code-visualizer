@@ -1,4 +1,4 @@
-// src/personas.js: the five personalities and their stats, that everything which lists them agrees
+// src/personas.js: the personalities and their stats, that everything which lists them agrees
 // (the settings in package.json, the looks in media/tv-kit.css, the faces in media/tv-kit.js), and how stats set the pace.
 'use strict';
 const { test } = require('node:test');
@@ -13,8 +13,8 @@ const ROOT = path.join(__dirname, '..');
 const ids = PS.PERSONAS.map(p => p.id);
 const by = id => PS.persona(id);
 
-test('five personalities, each with the five stats (0 to 100) and something to say', () => {
-  assert.deepEqual(ids, ['sage', 'hype', 'skeptic', 'gremlin', 'zen']);
+test('thirteen personalities, each with the five stats (0 to 100) and something to say', () => {
+  assert.deepEqual(ids, ['sage', 'hype', 'skeptic', 'gremlin', 'zen', 'detective', 'captain', 'robot', 'nana', 'worrier', 'ghost', 'villain', 'pope']);
   assert.deepEqual(PS.STATS.map(s => s.key), ['debugging', 'patience', 'chaos', 'wisdom', 'snark']);
   for (const p of PS.PERSONAS) {
     assert.deepEqual(Object.keys(p.stats), PS.STATS.map(s => s.key), p.id + ': stats');
@@ -23,9 +23,10 @@ test('five personalities, each with the five stats (0 to 100) and something to s
     assert.ok(p.words >= 5 && p.words <= 30, p.id + ': words');
     assert.ok(p.hello.split(/\s+/).length <= p.words + 4, p.id + ': its hello is longer than its own remarks');
   }
-  assert.equal(new Set(PS.PERSONAS.map(p => p.glyph)).size, 5, 'two personalities share a glyph');
+  for (const k of ['label', 'glyph', 'tagline', 'hello']) assert.equal(new Set(PS.PERSONAS.map(p => p[k])).size, ids.length, 'two personalities share a ' + k);
   // no two are the same character
-  assert.equal(new Set(PS.PERSONAS.map(p => JSON.stringify(p.stats))).size, 5);
+  assert.equal(new Set(PS.PERSONAS.map(p => JSON.stringify(p.stats))).size, ids.length);
+  assert.equal(new Set(PS.PERSONAS.map(p => p.voice)).size, ids.length);
 });
 
 test('a setting we do not know is the default personality', () => {
@@ -54,7 +55,7 @@ test('every personality has a look (colors) and a face in the kit, and the kit h
   for (const id of ids) assert.ok(css.includes(`body[data-look="${id}"] .tv-acc-${id}`), `tv-kit.css never shows ${id}'s face`);
   // each look has its own accent color (Sage keeps the kit's own)
   const accents = ids.filter(id => id !== 'sage').map(id => new RegExp(`body\\[data-look="${id}"\\] \\{[^}]*--tv-thinking: (#\\w+)`).exec(css)[1]);
-  assert.equal(new Set(accents).size, 4, 'two looks share an accent: ' + accents.join(' '));
+  assert.equal(new Set(accents).size, ids.length - 1, 'two looks share an accent: ' + accents.join(' '));
 });
 
 test('stats set the pace: more patience means longer gaps, chaos shortens them, always 20 to 90 seconds', () => {
@@ -63,6 +64,9 @@ test('stats set the pace: more patience means longer gaps, chaos shortens them, 
   assert.ok(gaps.gremlin < gaps.hype && gaps.hype < gaps.skeptic && gaps.skeptic < gaps.sage && gaps.sage < gaps.zen, JSON.stringify(gaps));
   assert.equal(PS.gapMs({ patience: 0, chaos: 100 }), 20000);
   assert.equal(PS.gapMs({ patience: 100, chaos: 0 }), 80000);
+  // the talkative ones and the quiet ones among the newer personalities
+  assert.ok(gaps.worrier < gaps.captain && gaps.captain < gaps.villain && gaps.villain < gaps.detective, JSON.stringify(gaps));
+  assert.ok(gaps.detective < gaps.ghost && gaps.ghost < gaps.robot && gaps.robot < gaps.nana && gaps.nana < gaps.pope, JSON.stringify(gaps));
   for (const id of ids) assert.ok(PS.firstGapMs(by(id).stats) < gaps[id], id + ': the first remark of a turn should come sooner');
 });
 
@@ -71,5 +75,5 @@ test('chaos makes the timing irregular; debugging decides who pounces on an erro
   assert.equal(PS.jitter(by('zen').stats, 1), 1);
   assert.equal(PS.jitter(by('gremlin').stats, 0), 0.5);              // full chaos: half as long …
   assert.equal(PS.jitter(by('gremlin').stats, 1), 1.5);              // … to half as long again
-  assert.deepEqual(ids.filter(id => PS.pouncesOnErrors(by(id).stats)), ['sage', 'skeptic']);
+  assert.deepEqual(ids.filter(id => PS.pouncesOnErrors(by(id).stats)), ['sage', 'skeptic', 'detective', 'robot', 'worrier']);
 });

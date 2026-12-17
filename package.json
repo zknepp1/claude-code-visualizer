@@ -94,7 +94,15 @@
             "hype",
             "skeptic",
             "gremlin",
-            "zen"
+            "zen",
+            "detective",
+            "captain",
+            "robot",
+            "nana",
+            "worrier",
+            "ghost",
+            "villain",
+            "pope"
           ],
           "default": "sage",
           "enumDescriptions": [
@@ -102,7 +110,15 @@
             "Hype: cheerleader for every small win.",
             "Skeptic: dry, unimpressed reviewer.",
             "Gremlin: chaotic and easily excited.",
-            "Zen: calm, and says very little."
+            "Zen: calm, and says very little.",
+            "Detective: treats every bug as a case.",
+            "Captain: pirate captain of this ship.",
+            "Robot: literal, exact, reports the numbers.",
+            "Nana: doting grandmother, proud of it all.",
+            "Worrier: sure that everything will break.",
+            "Ghost: haunts the old code, wistfully.",
+            "Villain: it is all part of the master plan.",
+            "Pope: blesses the work, forgives the bugs."
           ],
           "description": "The visualizer's personality. It sets the colors, the hexagon's face, the five stats, and how (and how often) it talks about what Claude is doing."
         },

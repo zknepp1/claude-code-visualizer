@@ -201,30 +201,95 @@ body[data-look="gremlin"] { --tv-bg: #0a100b; --tv-surface: #111a12; --tv-card: 
 body[data-look="zen"] { --tv-bg: #13110e; --tv-surface: #1b1814; --tv-card: #24201a; --tv-line: #3b3429; --tv-muted: #a89e8f;
   --tv-thinking: #d9b98c; --tv-hexfill: #3a2f20;
   --tv-stage: radial-gradient(circle at 50% 112%, rgba(217, 185, 140, .15) 0 42%, transparent 43%), linear-gradient(to bottom, transparent 55%, rgba(217, 185, 140, .06)); }
+/* Detective: amber lamplight through window blinds */
+body[data-look="detective"] { --tv-bg: #0c0d10; --tv-surface: #14161b; --tv-card: #1b1e25; --tv-line: #343640; --tv-muted: #a09a8e;
+  --tv-thinking: #ff9d2e; --tv-hexfill: #3d2a0c;
+  --tv-stage: radial-gradient(70% 45% at 12% 0%, rgba(255, 157, 46, .13), transparent 70%), repeating-linear-gradient(to bottom, rgba(255, 157, 46, .05) 0 7px, transparent 7px 24px); }
+/* Captain: teal, with waves rising from the bottom of the stage */
+body[data-look="captain"] { --tv-bg: #07121a; --tv-surface: #0d1b26; --tv-card: #132634; --tv-line: #22455c; --tv-muted: #8fabba;
+  --tv-thinking: #2fd3c0; --tv-hexfill: #0d3b42;
+  --tv-stage: linear-gradient(to bottom, var(--tv-bg) 30%, transparent 85%),
+    radial-gradient(circle at 50% 130%, transparent 15px, rgba(47, 211, 192, .1) 16px 17px, transparent 18px) 0 0 / 40px 20px,
+    radial-gradient(circle at 50% 130%, transparent 15px, rgba(47, 211, 192, .07) 16px 17px, transparent 18px) 20px 10px / 40px 20px; }
+/* Robot: cyan on a board of dots */
+body[data-look="robot"] { --tv-bg: #070c11; --tv-surface: #0d151c; --tv-card: #121e28; --tv-line: #1f3b4e; --tv-muted: #88a5b5;
+  --tv-thinking: #45d9ff; --tv-hexfill: #0b3346;
+  --tv-stage: radial-gradient(rgba(69, 217, 255, .17) 1px, transparent 1.7px) 0 0 / 18px 18px, linear-gradient(to bottom, rgba(69, 217, 255, .05), transparent 30%); }
+/* Nana: peach on a checked tablecloth */
+body[data-look="nana"] { --tv-bg: #16100e; --tv-surface: #201815; --tv-card: #2b201c; --tv-line: #4b3830; --tv-muted: #b9a399;
+  --tv-thinking: #ff9e8a; --tv-hexfill: #4d2921;
+  --tv-stage: linear-gradient(rgba(255, 158, 138, .045) 50%, transparent 50%) 0 0 / 100% 30px, linear-gradient(90deg, rgba(255, 158, 138, .045) 50%, transparent 50%) 0 0 / 30px 100%; }
+/* Worrier: pale yellow under storm clouds, with rain */
+body[data-look="worrier"] { --tv-bg: #0f0f17; --tv-surface: #171722; --tv-card: #1f1f2d; --tv-line: #36364c; --tv-muted: #9d9db4;
+  --tv-thinking: #f5e663; --tv-hexfill: #3b3a1a;
+  --tv-stage: radial-gradient(60% 26% at 28% 0%, rgba(150, 150, 195, .2), transparent 70%), radial-gradient(52% 22% at 76% 3%, rgba(150, 150, 195, .15), transparent 70%),
+    repeating-linear-gradient(102deg, rgba(245, 230, 99, .04) 0 1px, transparent 1px 15px); }
+/* Ghost: ice white in drifting fog */
+body[data-look="ghost"] { --tv-bg: #101317; --tv-surface: #181c21; --tv-card: #1f242a; --tv-line: #39424c; --tv-muted: #a2adb9;
+  --tv-thinking: #cfe3ff; --tv-hexfill: #2b3746;
+  --tv-stage: radial-gradient(85% 20% at 18% 80%, rgba(207, 227, 255, .09), transparent 70%), radial-gradient(75% 16% at 82% 62%, rgba(207, 227, 255, .07), transparent 70%),
+    linear-gradient(to top, rgba(207, 227, 255, .08), transparent 45%); }
+/* Villain: magenta on black, lit from below */
+body[data-look="villain"] { --tv-bg: #0b070d; --tv-surface: #130c17; --tv-card: #1b1121; --tv-line: #3e2249; --tv-muted: #a78db2;
+  --tv-thinking: #e44fd6; --tv-hexfill: #3f0f47;
+  --tv-stage: radial-gradient(80% 50% at 50% 100%, rgba(228, 79, 214, .17), transparent 70%), repeating-conic-gradient(from -9deg at 50% 108%, rgba(228, 79, 214, .045) 0 6deg, transparent 6deg 18deg); }
+/* Pope: white and gold, light from above through a leaded window */
+body[data-look="pope"] { --tv-bg: #140b0e; --tv-surface: #1d1115; --tv-card: #27171c; --tv-line: #4c2d35; --tv-muted: #b8a297;
+  --tv-thinking: #f3ead2; --tv-hexfill: #4a3913;
+  --tv-stage: radial-gradient(65% 50% at 50% 0%, rgba(243, 214, 122, .15), transparent 70%), repeating-linear-gradient(60deg, rgba(243, 214, 122, .04) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-60deg, rgba(243, 214, 122, .04) 0 1px, transparent 1px 22px); }
 
 /* the face each look wears */
 .tv-acc { display: none; pointer-events: none; }
 body[data-look="sage"] .tv-acc-sage, body[data-look="hype"] .tv-acc-hype, body[data-look="skeptic"] .tv-acc-skeptic,
-body[data-look="gremlin"] .tv-acc-gremlin, body[data-look="zen"] .tv-acc-zen { display: inline; }
+body[data-look="gremlin"] .tv-acc-gremlin, body[data-look="zen"] .tv-acc-zen, body[data-look="detective"] .tv-acc-detective,
+body[data-look="captain"] .tv-acc-captain, body[data-look="robot"] .tv-acc-robot, body[data-look="nana"] .tv-acc-nana,
+body[data-look="worrier"] .tv-acc-worrier, body[data-look="ghost"] .tv-acc-ghost, body[data-look="villain"] .tv-acc-villain,
+body[data-look="pope"] .tv-acc-pope { display: inline; }
 .tv-acc .s { fill: none; stroke: #f5f1ff; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
 .tv-acc .a { fill: var(--tv-c); }
 .tv-acc .c { fill: var(--tv-c); opacity: .45; }
 .tv-acc .lid { fill: var(--tv-fill); }
 .tv-acc .halo { stroke: var(--tv-c); opacity: .55; }
 .tv-acc-sage .s { stroke: #e5c07b; stroke-width: 1; }
+/* what the newer faces are made of: hats and the ghost's sheet take the hexagon's own fill and outline */
+.tv-acc .hat { fill: var(--tv-fill); stroke: var(--tv-c); stroke-width: 1.1; stroke-linejoin: round; }
+.tv-acc .sheet { fill: var(--tv-fill); stroke: var(--tv-c); stroke-width: 1.5; stroke-linejoin: round; }
+.tv-acc .dk { fill: #0b0d12; }
+.tv-acc .patch { fill: #0b0d12; stroke: #f5f1ff; stroke-width: .7; stroke-linejoin: round; }
+.tv-acc .vis { stroke: var(--tv-c); }
+.tv-acc .hair { fill: #dcd6e4; }
+.tv-acc .gold { fill: none; stroke: #f3d67a; stroke-width: 1.1; stroke-linecap: round; }
+.tv-acc .gold.thin { stroke-width: .7; }
+.tv-acc .tash { fill: #f5f1ff; }
+.tv-acc .mitre { fill: #f7f2e6; stroke: #f3d67a; stroke-width: 1; stroke-linejoin: round; }
+.tv-acc .lamp { animation: tvLamp 1.4s steps(1) infinite; }
+.tv-acc .drop { fill: #8fd0ff; transform-box: fill-box; animation: tvDrop 2.6s ease-in infinite; }
+@keyframes tvLamp { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@keyframes tvDrop { 0% { transform: translateY(-2px); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateY(9px); opacity: 1; } 100% { transform: translateY(13px); opacity: 0; } }
 .tv-acc .star { fill: #ffe9a8; transform-box: fill-box; transform-origin: center; animation: tvTwinkle 1.8s ease-in-out infinite; }
 .tv-acc .star.b { animation-delay: .9s; }
 .tv-acc-gremlin { transform-box: fill-box; transform-origin: center bottom; animation: tvTwitch 4.6s ease-in-out infinite; }
 @keyframes tvTwinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.45); opacity: .4; } }
 @keyframes tvTwitch { 0%, 88%, 100% { transform: none; } 91% { transform: rotate(-5deg); } 94% { transform: rotate(4deg); } }
-/* eyes: Hype's are wide, Gremlin's are two sizes, Zen's are half closed */
+/* eyes: Hype's are wide, Gremlin's are two sizes, Zen's are half closed, Worrier's pupils are small,
+   Ghost's are dark hollows with a pale dot that still looks where Claude looks */
 body[data-look="hype"] .tv-hex:not(.tv-hex--agent) .tv-eye circle { r: 3px; }
 body[data-look="gremlin"] .tv-hex:not(.tv-hex--agent) .tv-eye.l { scale: 1.18; }
 body[data-look="gremlin"] .tv-hex:not(.tv-hex--agent) .tv-eye.r { scale: .8; }
 body[data-look="zen"] .tv-hex:not(.tv-hex--agent) .tv-eye { scale: 1 .56; }
+body[data-look="worrier"] .tv-hex:not(.tv-hex--agent) .tv-eye circle { r: 1.8px; }
+body[data-look="ghost"] .tv-hex:not(.tv-hex--agent) .tv-eye ellipse { fill: #0b0d12; }
+body[data-look="ghost"] .tv-hex:not(.tv-hex--agent) .tv-eye circle { fill: var(--tv-c); r: 1.5px; }
 /* tempo: how fast the hexagon pulses while it works, and how often it blinks */
 body[data-look="hype"] .tv-hex.current .tv-hex-pulse { animation-duration: 1.1s; }
 body[data-look="gremlin"] .tv-hex.current .tv-hex-pulse { animation-duration: .85s; }
 body[data-look="zen"] .tv-hex.current .tv-hex-pulse { animation-duration: 3.4s; }
+body[data-look="captain"] .tv-hex.current .tv-hex-pulse { animation-duration: 1.3s; }
+body[data-look="worrier"] .tv-hex.current .tv-hex-pulse { animation-duration: 1s; }
+body[data-look="nana"] .tv-hex.current .tv-hex-pulse { animation-duration: 2.2s; }
+body[data-look="ghost"] .tv-hex.current .tv-hex-pulse { animation-duration: 2.6s; }
+body[data-look="pope"] .tv-hex.current .tv-hex-pulse { animation-duration: 2.8s; }
+body[data-look="worrier"] .tv-hex.active .tv-eye, body[data-look="worrier"] .tv-hex.waiting .tv-eye { animation-duration: 2.4s; }
 body[data-look="zen"] .tv-hex.active .tv-eye, body[data-look="zen"] .tv-hex.waiting .tv-eye { animation-duration: 9s; }
-@media (prefers-reduced-motion: reduce) { .tv-acc .star, .tv-acc-gremlin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tv-acc .star, .tv-acc-gremlin, .tv-acc .lamp, .tv-acc .drop { animation: none; } }

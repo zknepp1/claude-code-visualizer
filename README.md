@@ -12,7 +12,7 @@ Watch Claude Code work as an animation instead of scrolling text, narrated by a 
 - **Tool cards**: every other tool call pops out of the hexagon as a card. When the call finishes, the card glows green (success) or red (error) and flies back into the hexagon.
 - **Colored small hexagons**: sub-agents. Each one shows what it is doing right now, and it flies home when it finishes.
 - **Timeline**: every step, with how long it took. Click a step to see its input and output.
-- **Personality**: the visualizer is a character, and you choose which of five. The choice changes the colors and backdrop of the whole panel, the face the hexagon wears, its five stats, and how it talks to you. See [Personalities](#personalities).
+- **Personality**: the visualizer is a character, and you choose which of thirteen. The choice changes the colors and backdrop of the whole panel, the face the hexagon wears, its five stats, and how it talks to you. See [Personalities](#personalities).
 
 ## Use it
 
@@ -22,7 +22,7 @@ Watch Claude Code work as an animation instead of scrolling text, narrated by a 
 4. In replay mode you can pause, change speed (1×–10×), and scrub. Hover a timeline step and press ⤺ to restart the replay from that step.
 5. **Clear** empties the chat, the stage and the timeline. The session is still followed, so whatever happens next appears in the cleared view, and the hexagon keeps its model. Only the picture is cleared: the transcript is untouched, **Replay** still plays the whole session, and reloading the window brings the full session back.
 
-6. The bar under the header names the current **personality**. Click it to open the picker: choose one of the five, or **Mute** its remarks. Its stats are always on screen, to the left of the hexagon.
+6. The bar under the header names the current **personality**. Click it to open the picker: choose one of the thirteen, or **Mute** its remarks. In a narrow panel the choices take three rows; click the bar again to fold the picker away and give the room back to the stage. Its stats are always on screen, to the left of the hexagon.
 
 Command palette: `Claude Visualizer: Open in Editor Tab` opens a larger view in an editor tab, `Claude Visualizer: Clear the View` does what the Clear button does, `Claude Visualizer: Pick a Personality…` changes the personality, and `Claude Visualizer: Set the API Key for the Voice…` stores a key for its remarks.
 
@@ -31,7 +31,7 @@ Settings:
 | Setting | What it does |
 | --- | --- |
 | `claudeViz.followAllProjects` | Follow the newest session from any project, not just the folders open in this window |
-| `claudeViz.personality` | `sage` (default), `hype`, `skeptic`, `gremlin` or `zen` |
+| `claudeViz.personality` | `sage` (default), `hype`, `skeptic`, `gremlin`, `zen`, `detective`, `captain`, `robot`, `nana`, `worrier`, `ghost`, `villain` or `pope` |
 | `claudeViz.voice` | Let the personality make remarks (default on). Off keeps the look and the stats, and nothing is sent anywhere |
 | `claudeViz.voiceModel` | The Claude model that writes the remarks: `claude-opus-5-5` (default), `claude-sonnet-5-5`, `claude-haiku-5-5` or `claude-fable-5-2` |
 
@@ -44,6 +44,14 @@ Settings:
 | ◑ | **Skeptic**: dry, unimpressed reviewer | 95 | 55 | 15 | 65 | 90 | Steel blue on graph paper. Heavy eyelids, one raised eyebrow | 51s |
 | ✸ | **Gremlin**: chaotic and easily excited | 55 | 5 | 100 | 15 | 60 | Lime on hazard stripes. Horns, a zigzag grin, mismatched eyes | 20s |
 | ◯ | **Zen**: calm, and says very little | 35 | 100 | 0 | 80 | 0 | Sand, a low sun. Half-closed eyes, a halo | 80s |
+| ◉ | **Detective**: treats every bug as a case | 90 | 60 | 20 | 70 | 45 | Amber lamplight through window blinds. A fedora pulled low | 53s |
+| ☠ | **Captain**: pirate captain of this ship | 50 | 30 | 70 | 40 | 50 | Teal over waves. A bandana, an eyepatch, a crooked grin | 28s |
+| ⊡ | **Robot**: literal, exact, reports the numbers | 85 | 70 | 0 | 40 | 10 | Cyan on a board of dots. An antenna with a blinking light, a visor | 62s |
+| ✿ | **Nana**: doting grandmother, proud of it all | 30 | 85 | 15 | 75 | 5 | Peach on a checked tablecloth. A hair bun, round gold glasses | 69s |
+| ☂ | **Worrier**: sure that everything will break | 80 | 20 | 45 | 30 | 0 | Pale yellow under storm clouds. Worried eyebrows, a drop of sweat | 25s |
+| ☾ | **Ghost**: haunts the old code, wistfully | 60 | 75 | 30 | 70 | 35 | Ice white in fog. A sheet with a scalloped hem, hollow eyes | 61s |
+| ♛ | **Villain**: it is all part of the master plan | 65 | 40 | 55 | 50 | 80 | Magenta on black, lit from below. A monocle, a curled mustache, a high collar | 36s |
+| ✠ | **Pope**: blesses the work, forgives the bugs | 45 | 95 | 5 | 90 | 0 | White and gold, light from above. A tall mitre | 76s |
 
 The stats are not decoration. They decide how it behaves:
 
@@ -72,7 +80,7 @@ It reads only the transcripts Claude Code already writes to `~/.claude/projects/
 | `src/transcript.js` | Parses transcript records into events: `prompt`, `thinking`, `text`, `tool`, `result`, `agentStart`, `agentEnd`, `turnEnd`, `interrupt`, `model`, `effort` |
 | `src/model.js` | A model id as a name and a tier (`claude-opus-5-5` → "Opus 5.5", tier 3), and effort levels in order (`EFFORT`: low 1 … max 5). To change the ranking, or add a model family, edit `TIERS` here; sizes and ring counts per tier are `MODEL_LOOK` in `media/tv-kit.js` |
 | `src/plain.js` | Plain English for tool calls: what kind of window a call gets (`terminal`, `doc`, `code`, `sheet`, `image`, `web`), and each shell command's goal |
-| `src/personas.js` | The five personalities: stats, character (as told to Claude), greeting, and how stats set the pace. To add or change one, edit `PERSONAS` here, its colors in `media/tv-kit.css` (`body[data-look="…"]`), its face in `media/tv-kit.js` (`LOOKS`), and the `claudeViz.personality` list in `package.json` |
+| `src/personas.js` | The thirteen personalities: stats, character (as told to Claude), greeting, and how stats set the pace. To add or change one, edit `PERSONAS` here, its colors in `media/tv-kit.css` (`body[data-look="…"]`), its face in `media/tv-kit.js` (`LOOKS`), and the `claudeViz.personality` list in `package.json` |
 | `src/voice.js` | Decides when the personality speaks, keeps the plain-English log, builds the prompt, and turns Claude's reply into a `say` event |
 | `src/claude.js` | The one place that calls the Claude API (through `@anthropic-ai/sdk`, loaded only when the voice first speaks) |
 | `extension.js` | Follows the files as they grow (polling every 350ms), hosts the webviews, runs the session and personality pickers, and adds the voice's `say` events to the live session |
@@ -89,7 +97,7 @@ Run `test\run.cmd` (or `npm test`). It uses Node if it's installed, otherwise th
 | --- | --- |
 | `test/plain.test.js` | Plain-English goals for shell commands, what each tool call is drawn as, and that secrets in commands never show |
 | `test/model.test.js` | Model ids → names and tiers |
-| `test/personas.test.js` | The five personalities and their stats; that the settings, the looks and the faces list the same five; how stats set the pace |
+| `test/personas.test.js` | The personalities and their stats; that the settings, the looks and the faces list the same ones; how stats set the pace |
 | `test/voice.test.js` | When the personality speaks and when it stays quiet, what Claude is told (and that tool inputs and results are not in it), the API request, and what happens with no key or an API error. Claude is a stand-in: no test calls the API |
 | `test/transcript.test.js` | Finding sessions, titles, records → events, sub-agents, model changes, following files as they grow |
 | `test/extension.test.js` | `extension.js` against a stand-in `vscode` API: the webview page and its CSP, following and pinning sessions, replay, the session picker, changing personality, the voice's remarks joining the live session, Mute, and storing an API key |
